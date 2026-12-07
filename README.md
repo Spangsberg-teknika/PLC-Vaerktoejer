@@ -47,4 +47,4 @@ En ny version udgives ved at erstatte indholdet af grenen **`dist`**, så den ku
 - `PLC-Vaerktoejer.exe`
 - `version.json` med `app`, `version`, `date`, `exe`, `sha256` og `notes`
 
-Programmet læser `version.json` fra `raw.githubusercontent.com/…/dist/` og henter exe'en samme sted fra. Bagefter kontrollerer det SHA-256, før den gamle exe bliver byttet ud. Hver version er også tagget i `main` som `v<version>`.
+Programmet læser `version.json` fra `raw.githubusercontent.com/…/dist/` og henter exe'en samme sted fra. Bagefter kontrollerer det SHA-256, før den gamle exe bliver byttet ud.
