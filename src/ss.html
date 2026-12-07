@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PLC Styrestrømsskema</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: værktøjsbænk — kort, symboler og kanal-editor til venstre, skemaet til højre */
+:root{
+  --bg:#eef1f5; --panel:#ffffff; --fg:#17202b; --muted:#5d6b7c; --line:#d5dbe3;
+  --accent:#2f6fc0; --accent-soft:#e3eefb; --in:#3f8a3a; --out:#2f6fc0; --warn:#c2410c;
+  --field:#f6f8fb;
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161d; --panel:#1a212b; --fg:#e6ebf2; --muted:#93a1b3; --line:#2d3744;
+  --accent:#78a9ec; --accent-soft:#1d2b40; --in:#7ccb74; --out:#78a9ec; --warn:#fb923c;
+  --field:#141a22; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161d; --panel:#1a212b; --fg:#e6ebf2; --muted:#93a1b3; --line:#2d3744;
+  --accent:#78a9ec; --accent-soft:#1d2b40; --in:#7ccb74; --out:#78a9ec; --warn:#fb923c;
+  --field:#141a22; color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.45}
+.app{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;min-height:100%;
+  padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (max-width:860px){.app{grid-template-columns:1fr}}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.brand{display:flex;align-items:baseline;gap:10px;padding:4px 2px 2px;flex-wrap:wrap}
+.brand h1{font-family:var(--f-display);font-size:24px;font-weight:700;margin:0;letter-spacing:-.01em}
+.brand span{font-family:var(--f-mono);font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card h2{font-family:var(--f-display);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin:0;display:flex;align-items:center;gap:8px}
+.card h2 .sub{font-family:var(--f-mono);font-weight:400;color:var(--muted);letter-spacing:0;text-transform:none;font-size:12px}
+.hint{color:var(--muted);font-size:12px;margin:0}
+.field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.field label,.lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+input[type=text],input[type=number],textarea,select{font:inherit;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:5px;padding:5px 8px;width:100%;min-width:0}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:6px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button.b{font:inherit;font-size:13px;font-weight:500;border-radius:5px;padding:6px 11px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+button.b:hover{border-color:var(--muted)}
+button.b.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] button.b.pri{color:#0d1626}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) button.b.pri{color:#0d1626}}
+button.b.sm{padding:3px 8px;font-size:12px}
+.ib{background:none;border:1px solid transparent;color:var(--muted);border-radius:4px;width:26px;height:26px;cursor:pointer;font-size:14px;line-height:1;display:grid;place-items:center}
+.ib:hover{background:var(--field);color:var(--fg);border-color:var(--line)}
+.ib.del:hover{color:var(--warn)}
+
+/* moduler */
+.mods{display:flex;flex-direction:column;gap:8px}
+.mod{border:1px solid var(--line);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--field)}
+.mod .top{display:flex;align-items:center;gap:6px}
+.mod .kind{font-family:var(--f-mono);font-size:11px;font-weight:600;padding:2px 6px;border-radius:3px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.mod .kind.in{color:var(--in)}
+.mod .top input{flex:1}
+.mod .row{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:6px;align-items:center}
+.mod .row span{font-family:var(--f-mono);font-size:11px;color:var(--muted);width:26px}
+.mod input{padding:3px 6px;font-size:13px}
+
+/* palette */
+.pal-h{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px}
+.sym{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 5px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;color:var(--fg);font:inherit;font-size:11px;line-height:1.15;text-align:center}
+.sym:hover{border-color:var(--muted)}
+.sym[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.sym svg{width:48px;height:44px;display:block;background:#fff;border-radius:3px}
+.sym.tool svg{background:none}
+
+/* editor */
+.sel-h{font-family:var(--f-mono);font-size:13px;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.seg button{font:inherit;font-size:12px;border:0;background:var(--panel);color:var(--fg);padding:5px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0d1626}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"]{color:#0d1626}}
+textarea.fill{font-family:var(--f-mono);font-size:12px;min-height:110px;resize:vertical}
+
+main{min-width:0;display:flex;flex-direction:column;gap:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.toolbar .sp{flex:1}
+.pen{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.pen b{color:var(--accent)}
+.sheet{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.sheet svg{display:block;user-select:none;-webkit-user-select:none;border-radius:3px;box-shadow:0 1px 3px rgba(15,25,40,.12)}
+.hit{fill:transparent;cursor:pointer}
+.hit:hover{fill:rgba(47,111,192,.11)}
+.pen-on .hit{cursor:copy}
+.modal{position:fixed;inset:0;background:rgba(10,15,25,.55);display:grid;place-items:center;z-index:20;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal .box{background:var(--panel);color:var(--fg);border-radius:10px;border:1px solid var(--line);max-width:min(1100px,100%);max-height:100%;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.modal h3{font-family:var(--f-display);margin:0;font-size:18px}
+.modal img{max-width:100%;border:1px solid var(--line);background:#fff}
+.modal textarea{font-family:var(--f-mono);font-size:12px;min-height:220px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;z-index:30;max-width:calc(100% - 32px)}
+@media (prefers-reduced-motion: no-preference){.toast{animation:up .18s ease-out}@keyframes up{from{opacity:0;transform:translate(-50%,6px)}}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><h1>Styrestrømsskema</h1><span>PLC · 24 V DC</span></div>
+
+    <section class="card">
+      <h2>Moduler</h2>
+      <div class="mods" id="mods"></div>
+      <div class="btns">
+        <button class="b sm" data-add="in">+ Inputkort</button>
+        <button class="b sm" data-add="out">+ Outputkort</button>
+        <button class="b sm" data-add="plc">+ PLC (ind + ud)</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Symboler <span class="sub" id="penSub"></span></h2>
+      <p class="hint">Vælg et symbol, og klik på kanalerne i skemaet for at placere det. Esc stopper.</p>
+      <div class="pal" id="palTools"></div>
+      <div class="pal-h">Håndbetjente afbrydere</div><div class="pal" id="palManual"></div>
+      <div class="pal-h">Tilstedeværelsessensorer</div><div class="pal" id="palPresence"></div>
+      <div class="pal-h">Diverse sensorer</div><div class="pal" id="palSensors"></div>
+      <div class="pal-h">Aktuatorer (udgange)</div><div class="pal" id="palOut"></div>
+    </section>
+
+    <section class="card" id="editor">
+      <h2>Valgt kanal</h2>
+      <div id="edEmpty"><p class="hint">Klik på en kanal i skemaet for at redigere den.</p><p class="hint">Træk et symbol hen på en anden klemme for at flytte det. Ligger der allerede noget, bytter de to plads.</p></div>
+      <div id="edBody" hidden style="display:flex;flex-direction:column;gap:8px">
+        <div class="sel-h" id="edHead"></div>
+        <div class="field"><label for="edName">Navn / tag</label><input id="edName" type="text" placeholder="fx Start, S1, OF-MK"></div>
+        <div class="grid2">
+          <div class="field"><label for="edSym">Symbol</label><select id="edSym"></select></div>
+          <div class="field" id="edNcWrap"><span class="lbl">Kontakt</span>
+            <div class="seg"><button type="button" id="edNO" aria-pressed="true">NO</button><button type="button" id="edNC" aria-pressed="false">NC</button></div></div>
+        </div>
+        <div class="field" id="edTxtWrap" hidden><label for="edTxt">Tekst i boks</label><input id="edTxt" type="text" maxlength="4" placeholder="??"></div>
+        <div class="btns"><button class="b sm" id="edPrev">← Forrige</button><button class="b sm" id="edNext">Næste →</button><button class="b sm" id="edClear">Ryd kanal</button></div>
+      </div>
+    </section>
+
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <button class="b pri" id="dlNow">Gem PNG…</button>
+      <button class="b" id="export">Vis billede</button>
+      <button class="b" id="undo" title="Ctrl+Z">↶ Fortryd</button>
+      <button class="b" id="redo" title="Ctrl+Y">↷ Gentag</button>
+      <button class="b" id="project">Gem / åbn projekt</button>
+      <span class="sp"></span>
+      <span class="pen" id="pen"></span>
+    </div>
+    <div class="sheet" id="sheet"></div>
+  </main>
+</div>
+
+<div class="modal" id="mImg" hidden>
+  <div class="box">
+    <h3>Skema som billede</h3>
+    <p class="hint">Kopiér billedet og sæt det ind i Word (Home &gt; Paste), eller gem det som PNG.</p>
+    <img id="pngImg" alt="Eksporteret styrestrømsskema">
+    <div class="btns"><button class="b pri" id="copyImg">Kopiér billede</button><button class="b" id="dlImg">Gem PNG…</button><button class="b" data-close>Luk</button></div>
+  </div>
+</div>
+
+<div class="modal" id="mProj" hidden>
+  <div class="box" style="width:min(640px,100%)">
+    <h3>Gem / åbn projekt</h3>
+    <p class="hint">Skemaet gemmes automatisk. Vil du gemme det et andet sted, så kopiér teksten herunder ind i en fil, eller gem den som fil. Indsæt en tidligere kopi og tryk <b>Åbn fra tekst</b> for at hente den tilbage.</p>
+    <textarea id="projTxt" spellcheck="false"></textarea>
+    <div class="btns"><button class="b pri" id="projCopy">Kopiér</button><button class="b" id="projDl">Gem som fil…</button><button class="b" id="projOpen">Åbn fil…</button><button class="b" id="projLoad">Åbn fra tekst</button><button class="b" id="projEx">Eksempel</button><button class="b" id="projNew">Nyt tomt skema</button><button class="b" data-close>Luk</button></div>
+  </div>
+</div>
+
+<script>
+const KEY='plc-styrestroem-v2';
+/* ---------- tegnestil (som lærerens skabelon) ---------- */
+const C={wire:'#5B9BD5',cardLine:'#41719C',ink:'#111111',inFill:'#E2EFDA',outFill:'#DEEBF7',plcFill:'#F2F2F2',plcOut:'#FBE5D6',sel:'#e8590c',
+  font:'Calibri, Carlito, "Segoe UI", Arial, sans-serif'};
+const G={LM:120,SW:104,PAD:24};
+
+const SYMS={
+  relay:{n:'Relækontakt',io:'in',g:'manual'},
+  rotary:{n:'Drejeafbryder',io:'in',g:'manual'},
+  manual:{n:'Et-polet afbryder',io:'in',g:'manual'},
+  push:{n:'Impulstryk',io:'in',g:'manual'},
+  limit:{n:'Endestop',io:'in',g:'presence'},
+  prox:{n:'Nærhedssensor',io:'in',g:'presence'},
+  reed:{n:'Reed-kontakt',io:'in',g:'presence'},
+  LS:{n:'Niveauføler',io:'in',g:'sensor',box:'LS'},
+  TS:{n:'Termostat',io:'in',g:'sensor',box:'TS'},
+  PS:{n:'Pressostat',io:'in',g:'sensor',box:'PS'},
+  OF:{n:'Optisk føler',io:'in',g:'sensor',box:'OF'},
+  box:{n:'Andet (tekst)',io:'in',g:'sensor',box:'??'},
+  coil:{n:'Relæ / kontaktor',io:'out',g:'out'},
+  valve:{n:'Magnetventil',io:'out',g:'out'},
+  lamp:{n:'Lampe',io:'out',g:'out'},
+  obox:{n:'Andet (tekst)',io:'out',g:'out'}
+};
+
+const esc=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+const L=(x1,y1,x2,y2,ex='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.wire}" stroke-width="2" stroke-linecap="round" ${ex}/>`;
+const P=(d,ex='')=>`<path d="${d}" fill="none" stroke="${C.wire}" ${/stroke-width/.test(ex)?'':'stroke-width="2"'} stroke-linejoin="round" ${ex}/>`; // ingen dobbelt stroke-width (ellers kan billedet ikke laves)
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.size||17}" ${o.anchor?`text-anchor="${o.anchor}"`:''} ${o.italic===false?'':'font-style="italic"'} ${o.bold?'font-weight="bold"':''} fill="${o.fill||C.ink}">${esc(s)}</text>`;
+
+function wrapName(s,max=10){
+  const parts=String(s).split(/(?<=[\s_\-])/);const lines=[];let cur='';
+  parts.forEach(p=>{if((cur+p).trim().length>max&&cur){lines.push(cur.trim());cur=p}else cur+=p});
+  if(cur.trim())lines.push(cur.trim());
+  return lines.flatMap(l=>l.length>max+3?l.match(new RegExp('.{1,'+max+'}','g')):[l]);
+}
+function nameLabel(lines,x,yBottom,anchor='end'){
+  return lines.map((l,i)=>T(x,yBottom-(lines.length-1-i)*18,l,{anchor})).join('');
+}
+
+/* Indgangskontakt mellem yA (24 V) og yB (kortets klemme) */
+function contactSVG(x,yA,yB,ch,withName=true){
+  const c1=yA+(yB-yA)*0.40, c2=c1+46; let o='';
+  o+=L(x,yA,x,c1)+L(x,c2,x,yB);
+  let bx,by;
+  if(ch.nc){o+=L(x,c1,x+9,c1);bx=x+10;by=c1-5}else{bx=x-22;by=c1+3}
+  o+=L(x,c2,bx,by);
+  const pt=t=>[x+(bx-x)*t,c2+(by-c2)*t];
+  const [mx,my]=pt(.5);
+  const dash=xa=>L(xa,my,mx,my,'stroke-dasharray="6 4"');
+  const s=SYMS[ch.sym]||{};
+  let left=x-14;
+  switch(ch.sym){
+    case 'push':{const xa=x-42;o+=dash(xa)+P(`M${xa+8} ${my-14}H${xa}V${my+14}H${xa+8}`);left=xa-4;break}
+    case 'manual':{const xa=x-42;o+=dash(xa)+L(xa,my-14,xa,my+14);left=xa-4;break}
+    case 'rotary':{const xa=x-42;o+=dash(xa)+P(`M${xa-8} ${my+14}H${xa}V${my-12}H${xa+8}`);left=xa-10;break}
+    case 'limit':{const [p1x,p1y]=pt(.25),[p2x,p2y]=pt(.6);o+=P(`M${p1x} ${p1y}L${p1x-17} ${p2y-2}L${p2x} ${p2y}`);break}
+    case 'prox':case 'reed':{
+      const xa=x-36;o+=L(xa,my,mx,my);
+      o+=`<polygon points="${xa},${my} ${xa-14},${my-14} ${xa-28},${my} ${xa-14},${my+14}" fill="none" stroke="${C.wire}" stroke-width="2"/>`;
+      o+=L(xa-14,my-14,xa-14,my+14)+L(xa-29,my-9,xa-29,my+9);
+      left=xa-32;
+      if(ch.sym==='reed'){o+=P(`M${xa-36} ${my-14}H${xa-42}V${my+14}H${xa-36}`,'stroke-width="5"');left=xa-46}
+      break}
+    case 'LS':case 'TS':case 'PS':case 'OF':case 'box':{
+      const xa=x-36,txt=ch.sym==='box'?(ch.txt||'??'):s.box;
+      o+=dash(xa)+`<rect x="${xa-28}" y="${my-12}" width="28" height="24" fill="#fff" stroke="${C.cardLine}" stroke-width="1.6"/>`;
+      o+=T(xa-14,my+5,txt,{size:12,anchor:'middle',italic:true});left=xa-30;break}
+  }
+  if(withName&&ch.name){o+=nameLabel(wrapName(ch.name),x-10,c1-10)}
+  return o;
+}
+/* Udgangsaktuator mellem yA (kortets klemme) og yB (0 V) */
+function actSVG(x,yA,yB,ch,withName=true){
+  const yc=yA+(yB-yA)*0.45;let o='',nx=x-32;
+  switch(ch.sym){
+    case 'lamp':o+=L(x,yA,x,yc-22)+`<circle cx="${x}" cy="${yc}" r="22" fill="none" stroke="${C.cardLine}" stroke-width="2"/>`+
+      `<path d="M${x-15.5} ${yc-15.5}L${x+15.5} ${yc+15.5}M${x+15.5} ${yc-15.5}L${x-15.5} ${yc+15.5}" stroke="${C.cardLine}" stroke-width="2"/>`+L(x,yc+22,x,yB);nx=x-28;break;
+    case 'valve':o+=L(x,yA,x,yc-14)+`<rect x="${x-24}" y="${yc-14}" width="48" height="28" fill="#fff" stroke="${C.cardLine}" stroke-width="2"/>`+
+      `<line x1="${x+24}" y1="${yc}" x2="${x+32}" y2="${yc}" stroke="${C.cardLine}" stroke-width="2"/>`+
+      `<polygon points="${x+32},${yc-14} ${x+46},${yc-14} ${x+32},${yc+14} ${x+46},${yc+14}" fill="none" stroke="${C.cardLine}" stroke-width="2"/>`+L(x,yc+14,x,yB);break;
+    case 'obox':o+=L(x,yA,x,yc-14)+`<rect x="${x-24}" y="${yc-14}" width="48" height="28" fill="#fff" stroke="${C.cardLine}" stroke-width="2"/>`+
+      T(x,yc+5,ch.txt||'??',{size:13,anchor:'middle'})+L(x,yc+14,x,yB);break;
+    default:o+=L(x,yA,x,yc-14)+`<rect x="${x-24}" y="${yc-14}" width="48" height="28" fill="#fff" stroke="${C.cardLine}" stroke-width="2"/>`+L(x,yc+14,x,yB);
+  }
+  if(withName&&ch.name)o+=nameLabel(wrapName(ch.name,8),nx,yc-24);
+  return o;
+}
+
+/* ---------- data ---------- */
+function blank(n){return Array.from({length:n},()=>null)}
+let uid=Date.now()%100000;
+function newMod(kind){
+  const m={id:'m'+(uid++),kind,
+    title:kind==='in'?'Inputkort "01" og "Digitalinput"':kind==='out'?'Output kort "02" og "Digital_output"':'PLC',
+    inN:12,inPre:'In',inStart:0,outN:12,outPre:'Out',outStart:0};
+  m.ins=blank(m.inN);m.outs=blank(m.outN);return m;
+}
+function example(){
+  const m=newMod('plc');
+  const put=(i,sym,name,nc,txt)=>{m.ins[i]={sym,name,nc:!!nc,txt:txt||''}};
+  put(0,'push','Start');put(1,'push','Stop',true);put(2,'OF','OF1');put(3,'OF','OF2');put(4,'OF','OF3');put(5,'OF','OF4');
+  put(6,'limit','Drejebord_Minus');put(7,'relay','K1');
+  m.outs[0]={sym:'coil',name:'K1',nc:false,txt:''};m.outs[1]={sym:'valve',name:'V1',nc:false,txt:''};
+  return {mods:[m]};
+}
+function valid(s){return s&&Array.isArray(s.mods)&&s.mods.every(m=>m&&Array.isArray(m.ins)&&Array.isArray(m.outs))}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+function clean(){return {mods:[newMod('plc')]}}
+if(!valid(S))S=clean();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const hist=[],redoStack=[];let lastSnapPushed=false,lastRestored=null;
+function snap(){const j=JSON.stringify(S);lastSnapPushed=hist[hist.length-1]!==j;if(lastSnapPushed){hist.push(j);if(hist.length>200)hist.shift()}}
+function unsnap(){if(lastSnapPushed){hist.pop();lastSnapPushed=false}}
+function undo(){const cur=JSON.stringify(S);let prev=null;
+  while(hist.length){const h=hist.pop();if(h!==cur){prev=h;break}}
+  if(prev===null){toast('Intet at fortryde');return}
+  redoStack.push(cur);S=JSON.parse(prev);lastRestored=prev;sel=null;renderAll();toast('Fortrudt');}
+function redo(){if(!redoStack.length||JSON.stringify(S)!==lastRestored){redoStack.length=0;toast('Intet at gentage');return}
+  hist.push(JSON.stringify(S));const n=redoStack.pop();S=JSON.parse(n);lastRestored=n;sel=null;renderAll();toast('Gentaget');}
+window.undo=undo;window.redo=redo;
+
+let sel=null;   // {m:modIndex, side:'in'|'out', i}
+let pen=null;   // symbol-nøgle, 'erase' eller null
+
+/* ---------- layout ---------- */
+function modH(m){return m.kind==='in'?470:m.kind==='out'?450:640}
+function modW(m){const n=m.kind==='in'?m.inN:m.kind==='out'?m.outN:Math.max(m.inN,m.outN);return n*G.SW}
+function label(m,side,i){return side==='in'?m.inPre+(m.inStart+i):m.outPre+(m.outStart+i)}
+
+function svgString(forExport){
+  const W=Math.max(...S.mods.map(modW),G.SW*4)+G.LM+70;
+  let H=G.PAD,blocks=[];
+  S.mods.forEach((m,mi)=>{blocks.push({m,mi,Y:H});H+=modH(m)+30});
+  H+=G.PAD-30;if(!S.mods.length)H=220;
+  let o=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family='${C.font}'>`;
+  o+=`<rect width="${W}" height="${H}" fill="#ffffff"/>`;
+  if(!S.mods.length)o+=T(W/2,H/2,'Tilføj et modul i panelet til venstre',{anchor:'middle',fill:'#888'});
+  const hits=[];
+  blocks.forEach(({m,mi,Y})=>{
+    const LM=G.LM,x0=LM+G.SW/2,w=modW(m),xR=LM+w+30;
+    const rail=(y,txt)=>`<line x1="${LM-70}" y1="${y}" x2="${xR}" y2="${y}" stroke="${C.wire}" stroke-width="2.2"/>`+T(LM-62,y-10,txt);
+    const cardRect=(y,h,fill)=>`<rect x="${LM}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${C.cardLine}" stroke-width="2"/>`;
+    const ins=(yRail,yCard)=>{for(let i=0;i<m.inN;i++){const ch=m.ins[i],x=x0+i*G.SW;if(ch)o+=contactSVG(x,yRail,yCard,ch);hits.push({mi,side:'in',i,x:x-G.SW+18,y:yRail+4,w:G.SW,h:yCard-yRail+30})}};
+    const outs=(yCard,yRail)=>{for(let i=0;i<m.outN;i++){const ch=m.outs[i],x=x0+i*G.SW;if(ch)o+=actSVG(x,yCard,yRail,ch);hits.push({mi,side:'out',i,x:x-70,y:yCard-30,w:G.SW,h:yRail-yCard+26})}};
+    const pins=(side,n,y)=>{for(let i=0;i<n;i++)o+=T(x0+i*G.SW,y,label(m,side,i),{anchor:'middle',size:18})};
+    if(m.kind==='in'){
+      const yR=Y+40,yC=Y+250;
+      o+=rail(yR,'24 V');ins(yR,yC);
+      o+=cardRect(yC,88,C.inFill);pins('in',m.inN,yC+26);
+      o+=T(LM+w/2,yC+68,m.title,{anchor:'middle',size:21});
+      o+=T(LM-62,yC+4,'0 V');
+      o+=rail(Y+440,'0 V');
+    }else if(m.kind==='out'){
+      const yC=Y+120,yR0=Y+430;
+      o+=rail(Y+40,'24 V');
+      o+=cardRect(yC,104,C.outFill);
+      o+=T(LM+w/2,yC+36,m.title,{anchor:'middle',size:21});pins('out',m.outN,yC+94);
+      o+=T(LM-62,yC+110,'24 V');
+      outs(yC+104,yR0);o+=rail(yR0,'0 V');
+    }else{
+      const yR=Y+40,yI=Y+250,yR0=Y+620;
+      o+=rail(yR,'24 V');ins(yR,yI);
+      o+=cardRect(yI,40,C.inFill);pins('in',m.inN,yI+28);
+      o+=cardRect(yI+40,58,C.plcFill);o+=T(LM+w/2,yI+78,m.title,{anchor:'middle',size:22});
+      o+=cardRect(yI+98,40,C.plcOut);pins('out',m.outN,yI+126);
+      o+=T(LM-62,yI+4,'0 V');o+=T(LM-62,yI+150,'24 V');
+      outs(yI+138,yR0);o+=rail(yR0,'0 V');
+    }
+  });
+  if(!forExport){
+    hits.forEach(h=>{
+      const on=sel&&sel.m===h.mi&&sel.side===h.side&&sel.i===h.i;
+      if(on)o+=`<rect x="${h.x+3}" y="${h.y}" width="${h.w-6}" height="${h.h}" rx="6" fill="rgba(232,89,12,.07)" stroke="${C.sel}" stroke-width="2" stroke-dasharray="6 4"/>`;
+      o+=`<rect class="hit" data-m="${h.mi}" data-s="${h.side}" data-i="${h.i}" x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}"><title>${esc(label(S.mods[h.mi],h.side,h.i)+((c=>c&&c.name?' – '+c.name:'')((h.side==='in'?S.mods[h.mi].ins:S.mods[h.mi].outs)[h.i])))}</title></rect>`;
+    });
+  }
+  return o+'</svg>';
+}
+function drawSheet(){$('sheet').innerHTML=svgString(false);$('sheet').classList.toggle('pen-on',!!pen);save()}
+
+/* ---------- palette ---------- */
+function iconSVG(key){
+  const s=SYMS[key];let inner='';
+  if(key==='erase')return `<svg viewBox="0 0 48 44"><path d="M14 30l12-16 10 8-12 16H16z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 38h26" stroke="currentColor" stroke-width="2.4"/></svg>`;
+  if(key==='select')return `<svg viewBox="0 0 48 44"><path d="M16 8l18 16-9 1 5 10-4 2-5-10-5 6z" fill="currentColor"/></svg>`;
+  if(s.io==='in')inner=contactSVG(66,4,96,{sym:key,nc:false,txt:''},false);
+  else inner=actSVG(54,4,96,{sym:key,txt:'??'},false);
+  const vb=s.io==='in'?'6 0 76 100':'4 0 76 100';
+  return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
+}
+function buildPalette(){
+  const btn=k=>`<button type="button" class="sym${k==='select'||k==='erase'?' tool':''}" data-pen="${k}" aria-pressed="false">${iconSVG(k)}<span>${k==='select'?'Vælg':k==='erase'?'Viskelæder':SYMS[k].n}</span></button>`;
+  $('palTools').innerHTML=['select','erase'].map(btn).join('');
+  const grp=g=>Object.keys(SYMS).filter(k=>SYMS[k].g===g).map(btn).join('');
+  $('palManual').innerHTML=grp('manual');$('palPresence').innerHTML=grp('presence');$('palSensors').innerHTML=grp('sensor');$('palOut').innerHTML=grp('out');
+  $('edSym').innerHTML='';
+}
+function syncPen(){
+  document.querySelectorAll('[data-pen]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.pen===pen)||(b.dataset.pen==='select'&&!pen))));
+  $('pen').innerHTML=pen?`Placerer: <b>${pen==='erase'?'Viskelæder':esc(SYMS[pen].n)}</b> · Esc for at stoppe`:'';
+  $('penSub').textContent=pen?'':'';
+  $('sheet').classList.toggle('pen-on',!!pen);
+}
+
+/* ---------- moduler ---------- */
+function resize(m){
+  const fit=(a,n)=>{while(a.length<n)a.push(null);return a}; // sletter aldrig – skjulte kanaler kommer igen
+  m.ins=fit(m.ins,m.inN);m.outs=fit(m.outs,m.outN);
+}
+function modList(){
+  $('mods').innerHTML=S.mods.map((m,i)=>{
+    const kind=m.kind==='in'?'IND':m.kind==='out'?'UD':'PLC';
+    let rows='';
+    if(m.kind!=='out')rows+=`<div class="row"><span>ind</span><input type="text" id="mp${i}i" value="${esc(m.inPre)}" data-mi="${i}" data-f="inPre" title="Navn på klemmer, fx In eller IN 2."><input type="number" id="ms${i}i" min="0" max="999" value="${m.inStart}" data-mi="${i}" data-f="inStart" title="Første nummer"><input type="number" id="mn${i}i" min="1" max="48" value="${m.inN}" data-mi="${i}" data-f="inN" title="Antal kanaler"></div>`;
+    if(m.kind!=='in')rows+=`<div class="row"><span>ud</span><input type="text" id="mp${i}o" value="${esc(m.outPre)}" data-mi="${i}" data-f="outPre" title="Navn på klemmer, fx Out eller OUT 6."><input type="number" id="ms${i}o" min="0" max="999" value="${m.outStart}" data-mi="${i}" data-f="outStart" title="Første nummer"><input type="number" id="mn${i}o" min="1" max="48" value="${m.outN}" data-mi="${i}" data-f="outN" title="Antal kanaler"></div>`;
+    return `<div class="mod"><div class="top"><span class="kind ${m.kind}">${kind}</span><input type="text" id="mt${i}" value="${esc(m.title)}" data-mi="${i}" data-f="title" aria-label="Titel">
+      <button class="ib" data-mv="-1" data-mi="${i}" title="Flyt op">↑</button><button class="ib" data-mv="1" data-mi="${i}" title="Flyt ned">↓</button><button class="ib del" data-mdel="${i}" title="Slet modul">×</button></div>
+      ${rows}<div class="hint" style="font-size:11px">Klemmenavn · første nr. · antal</div></div>`;
+  }).join('')||'<p class="hint">Ingen moduler endnu.</p>';
+}
+
+/* ---------- editor ---------- */
+function getCh(){if(!sel)return null;const m=S.mods[sel.m];if(!m)return null;return (sel.side==='in'?m.ins:m.outs)[sel.i]}
+function setCh(v){const m=S.mods[sel.m];(sel.side==='in'?m.ins:m.outs)[sel.i]=v}
+function editor(){
+  const m=sel&&S.mods[sel.m];
+  if(!m){sel=null;$('edEmpty').hidden=false;$('edBody').hidden=true;return}
+  const ch=getCh();
+  $('edEmpty').hidden=true;$('edBody').hidden=false;
+  $('edHead').textContent=label(m,sel.side,sel.i)+' · '+m.title;
+  const opts=Object.keys(SYMS).filter(k=>SYMS[k].io===sel.side);
+  $('edSym').innerHTML=`<option value="">— Ingen —</option>`+opts.map(k=>`<option value="${k}">${esc(SYMS[k].n)}</option>`).join('');
+  $('edSym').value=ch?ch.sym:'';
+  if(document.activeElement!==$('edName'))$('edName').value=ch?ch.name:'';
+  $('edNcWrap').hidden=sel.side!=='in';
+  $('edNO').setAttribute('aria-pressed',String(!(ch&&ch.nc)));$('edNC').setAttribute('aria-pressed',String(!!(ch&&ch.nc)));
+  const boxy=ch&&(ch.sym==='box'||ch.sym==='obox');
+  $('edTxtWrap').hidden=!boxy;if(boxy&&document.activeElement!==$('edTxt'))$('edTxt').value=ch.txt||'';
+}
+function ensureCh(){let ch=getCh();if(!ch){ch={sym:sel.side==='in'?'relay':'coil',name:'',nc:false,txt:''};setCh(ch)}return ch}
+function renderAll(){modList();editor();drawSheet();syncPen()}
+
+/* ---------- gæt symbol ud fra navn ---------- */
+function guess(side,name){
+  const n=name.toLowerCase();
+  if(side==='in'){
+    if(/nødstop|start|stop|reset|tryk|kvitter|^s\d/.test(n))return 'push';
+    if(/\brc\d|reed/.test(n))return 'reed';
+    if(/optisk|\bof[\s\-_]|\bof\d|^of/.test(n))return 'OF';
+    if(/-if-|induktiv|kapacitiv|nærhed/.test(n))return 'prox';
+    if(/niveau|\bls\d|^ls/.test(n))return 'LS';
+    if(/termo|\bts\d|^ts/.test(n))return 'TS';
+    if(/presso|\bps\d|^ps/.test(n))return 'PS';
+    if(/endestop|grænse|^b\d/.test(n))return 'limit';
+    if(/drej|vælger|auto|manuel/.test(n))return 'rotary';
+    if(/afbryder/.test(n))return 'manual';
+    return 'relay';
+  }
+  if(/lampe|flash|lys|^e\d|^h\d|drift/.test(n))return 'lamp';
+  if(/\(k|^k\d|^q\d|relæ|kontaktor|motor/.test(n))return 'coil';
+  if(/ventil|^mv|^v\d|sug|pust|ppv|pph|\(mv/.test(n))return 'valve';
+  return 'coil';
+}
+
+/* ---------- hændelser ---------- */
+$('sheet').addEventListener('click',e=>{
+  const h=e.target.closest('.hit');if(!h)return;
+  const s={m:+h.dataset.m,side:h.dataset.s,i:+h.dataset.i};
+  if(pen==='erase'){sel=s;if(getCh()){snap();setCh(null)}}
+  else if(pen&&pen!=='select'){
+    if(SYMS[pen].io!==s.side){toast(SYMS[pen].io==='in'?'Det symbol hører til en indgang':'Det symbol hører til en udgang');return}
+    snap();sel=s;const ch=getCh();setCh({sym:pen,name:ch?ch.name:'',nc:ch?ch.nc:false,txt:ch?ch.txt:''});
+  }else sel=s;
+  editor();drawSheet();
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.pen){
+    const k=d.pen==='select'?null:d.pen;pen=(pen===k)?null:k;
+    if(pen&&pen!=='erase'&&sel&&SYMS[pen].io===sel.side){snap();const ch=getCh();setCh({sym:pen,name:ch?ch.name:'',nc:ch?ch.nc:false,txt:ch?ch.txt:''});editor();drawSheet()}
+    syncPen();
+  }
+  else if(d.add){snap();const m=newMod(d.add);
+    // fortsæt nummereringen fra de forrige moduler
+    let ni=null,no=null;S.mods.forEach(x=>{if(x.kind!=='out'&&x.inPre===m.inPre)ni=Math.max(ni??0,x.inStart+x.inN);if(x.kind!=='in'&&x.outPre===m.outPre)no=Math.max(no??0,x.outStart+x.outN)});
+    if(m.kind!=='out'&&ni!==null)m.inStart=ni;if(m.kind!=='in'&&no!==null)m.outStart=no;
+    S.mods.push(m);sel=null;renderAll()}
+  else if(d.mv){const i=+d.mi,j=i+ +d.mv;if(j<0||j>=S.mods.length)return;snap();[S.mods[i],S.mods[j]]=[S.mods[j],S.mods[i]];sel=null;renderAll()}
+  else if(d.mdel!==undefined){snap();S.mods.splice(+d.mdel,1);sel=null;renderAll();toast('Modul slettet – Fortryd henter det tilbage')}
+  else if('close' in d){b.closest('.modal').hidden=true}
+});
+document.addEventListener('focusin',e=>{if(e.target.matches('aside input,aside select'))snap()});
+document.addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.f){const m=S.mods[+d.mi];
+    if(d.f==='inN'||d.f==='outN')return; // antal kanaler gælder først ved Enter / klik væk
+    if(d.f==='inStart'||d.f==='outStart'){const v=parseInt(t.value);if(isNaN(v))return;m[d.f]=Math.max(0,Math.min(999,v));editor()}
+    else m[d.f]=t.value;
+    drawSheet();return}
+  if(!sel)return;
+  if(t.id==='edName'){ensureCh().name=t.value;drawSheet()}
+  else if(t.id==='edTxt'){ensureCh().txt=t.value;drawSheet()}
+});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+  if(d.f!=='inN'&&d.f!=='outN')return;const m=S.mods[+d.mi];const v=parseInt(t.value);
+  if(isNaN(v)){t.value=m[d.f];return}
+  m[d.f]=Math.max(1,Math.min(48,v));t.value=m[d.f];resize(m);
+  if(sel&&sel.m===+d.mi&&sel.i>=(sel.side==='in'?m.inN:m.outN))sel=null;editor();drawSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&(e.target.dataset.f==='inN'||e.target.dataset.f==='outN'))e.target.blur()});
+$('edSym').addEventListener('change',e=>{snap();const v=e.target.value;if(!v)setCh(null);else{const ch=ensureCh();ch.sym=v}editor();drawSheet()});
+$('edNO').onclick=()=>{if(!sel)return;snap();ensureCh().nc=false;editor();drawSheet()};
+$('edNC').onclick=()=>{if(!sel)return;snap();ensureCh().nc=true;editor();drawSheet()};
+$('edClear').onclick=()=>{if(!sel)return;snap();setCh(null);editor();drawSheet()};
+function step(dir){if(!sel)return;const m=S.mods[sel.m],n=sel.side==='in'?m.inN:m.outN;sel.i=Math.max(0,Math.min(n-1,sel.i+dir));editor();drawSheet()}
+$('edPrev').onclick=()=>step(-1);$('edNext').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{
+  const typing=e.target.matches('input,textarea,select');
+  if(e.key==='Escape'){if([...document.querySelectorAll('.modal')].some(m=>!m.hidden)){document.querySelectorAll('.modal').forEach(m=>m.hidden=true)}else{pen=null;syncPen()}}
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key.toLowerCase()==='z'||e.key.toLowerCase()==='y')&&!e.target.matches('textarea')){
+    e.preventDefault();if(e.target.matches('input'))e.target.blur();
+    if(e.key.toLowerCase()==='y'||e.shiftKey)redo();else undo();return}
+  if(typing)return;
+  if(sel&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();snap();setCh(null);editor();drawSheet()}
+  if(sel&&e.key==='ArrowRight'){e.preventDefault();step(1)}
+  if(sel&&e.key==='ArrowLeft'){e.preventDefault();step(-1)}
+});
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.hidden=true}));
+$('undo').onclick=undo;$('redo').onclick=redo;
+
+/* ---------- eksport ---------- */
+let pngBlob=null,pngUrl=null;
+function makePng(cb){
+  const svg=svgString(true),img=new Image();
+  img.onload=()=>{const L={W:img.width,H:img.height};const scale=Math.max(1,Math.min(4,Math.sqrt(90e6/(L.W*L.H)),16000/Math.max(L.W,L.H)));const cv=document.createElement('canvas');cv.width=img.width*scale;cv.height=img.height*scale;
+    const cx=cv.getContext('2d');cx.scale(scale,scale);cx.drawImage(img,0,0);
+    cv.toBlob(b=>{pngBlob=b;if(pngUrl)URL.revokeObjectURL(pngUrl);pngUrl=URL.createObjectURL(b);cb(b)},'image/png')};
+  img.onerror=()=>toast('Billedet kunne ikke laves');
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+let dl=null;
+try{window.claude&&window.claude.use&&window.claude.use('downloads').then(x=>{dl=x}).catch(()=>{})}catch(e){}
+const fname=ext=>'styrestroemsskema.'+ext;
+function toB64(data){return new Promise(res=>{const b=data instanceof Blob?data:new Blob([data]);const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.readAsDataURL(b)})}
+async function saveFile(name,data){
+  if(window.plcSaveFile){try{const p=await window.plcSaveFile(name,await toB64(data));if(p)toast('Gemt: '+p)}catch(e){toast('Kunne ikke gemme: '+e)}return}
+  if(dl){try{await dl.save({filename:name,data});toast('Gemt');return}catch(e){if(e&&e.code==='declined')return}}
+  if(!window.claude){const url=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);return}
+  toast('Gem virker ikke her – brug Vis billede og Kopiér');
+}
+$('export').onclick=()=>makePng(()=>{$('pngImg').src=pngUrl;$('mImg').hidden=false});
+$('dlNow').onclick=()=>makePng(b=>saveFile(fname('png'),b));
+$('dlImg').onclick=()=>saveFile(fname('png'),pngBlob);
+const saveSvg=()=>saveFile(fname('svg'),new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+svgString(true)],{type:'image/svg+xml'}));
+
+$('copyImg').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':pngBlob})]);toast('Billede kopieret – sæt ind med Ctrl+V')}catch(e){toast('Kopiering mislykkedes – brug Gem PNG i stedet')}};
+
+/* ---------- projekt ---------- */
+$('project').onclick=()=>{$('projTxt').value=JSON.stringify(S);$('mProj').hidden=false};
+$('projCopy').onclick=async()=>{const ta=$('projTxt');try{await navigator.clipboard.writeText(ta.value);toast('Kopieret')}catch(e){ta.focus();ta.select();toast('Markeret – tryk Ctrl+C')}};
+$('projDl').onclick=()=>saveFile(fname('json'),JSON.stringify(S,null,1));
+$('projOpen').onclick=async()=>{if(!window.plcOpenFile){toast('Åbn fil virker kun i programmet – brug Åbn fra tekst');return}
+  try{const t=await window.plcOpenFile();if(!t)return;const s=JSON.parse(t);if(!valid(s))throw 0;snap();S=s;sel=null;renderAll();$('mProj').hidden=true;toast('Projekt åbnet')}catch(e){toast('Filen er ikke et gyldigt projekt')}};
+$('projLoad').onclick=()=>{try{const s=JSON.parse($('projTxt').value);if(!valid(s))throw 0;snap();S=s;sel=null;renderAll();$('mProj').hidden=true;toast('Projekt åbnet')}catch(e){toast('Teksten er ikke et gyldigt projekt')}};
+$('projEx').onclick=()=>{snap();S=example();sel=null;renderAll();$('mProj').hidden=true;toast('Eksempel indlæst – Fortryd henter dit skema')};
+$('projNew').onclick=()=>{snap();S=clean();sel=null;renderAll();$('mProj').hidden=true;toast('Nyt skema – Fortryd henter det gamle')};
+
+function toast(m){document.querySelectorAll('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
+
+buildPalette();renderAll();
+</script>
+<script>
+/* Træk et lagt symbol til en anden klemme (indgang→indgang, udgang→udgang). Optaget klemme = de bytter plads. */
+(function(){
+  const css=document.createElement('style');
+  css.textContent='.sheet.dragging,.sheet.dragging *{cursor:grabbing!important}'+
+    '.sheet .hit.dg-ok{fill:rgba(47,158,68,.07)}'+
+    '.sheet .hit.dg-over{fill:rgba(47,158,68,.22);stroke:#2c8a3c;stroke-width:3;stroke-dasharray:none}'+
+    '.sheet .hit.dg-no{fill:rgba(208,16,27,.05)}'+
+    '.sheet .hit.dg-src{fill:rgba(0,0,0,.07)}'+
+    '.dragghost{position:fixed;z-index:90;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1px;opacity:.9;background:#fff;border:1px solid #555;box-shadow:2px 2px 4px rgba(0,0,0,.3);padding:3px 6px;font:12px "Segoe UI",Tahoma,sans-serif;max-width:140px}'+
+    '.dragghost svg{width:40px;height:52px}.dragghost span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:128px}'+
+    '.dragghost.no{border-color:#d0101b;box-shadow:0 0 0 1px #d0101b}';
+  document.head.appendChild(css);
+  const sh=$('sheet');let d=null,justDragged=false,raf=0;
+  const arr=(m,side)=>side==='in'?S.mods[m].ins:S.mods[m].outs;
+  const isHit=(h,p)=>+h.dataset.m===p.m&&h.dataset.s===p.side&&+h.dataset.i===p.i;
+  sh.addEventListener('pointerdown',e=>{
+    if(e.button!==0||(pen&&pen!=='select'))return;
+    const h=e.target.closest('.hit');if(!h)return;
+    const src={m:+h.dataset.m,side:h.dataset.s,i:+h.dataset.i},ch=S.mods[src.m]&&arr(src.m,src.side)[src.i];if(!ch)return;
+    d={src,ch,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,on:false};
+  });
+  function start(){
+    d.on=true;sh.classList.add('dragging');
+    sh.querySelectorAll('.hit').forEach(h=>h.classList.add(isHit(h,d.src)?'dg-src':h.dataset.s===d.src.side?'dg-ok':'dg-no'));
+    const g=document.createElement('div');g.className='dragghost';
+    g.innerHTML=d.src.side==='in'?`<svg viewBox="6 0 76 100">${contactSVG(66,4,96,d.ch,false)}</svg><span></span>`:`<svg viewBox="4 0 76 100">${actSVG(54,4,96,d.ch,false)}</svg><span></span>`;
+    g.querySelector('span').textContent=d.ch.name||label(S.mods[d.src.m],d.src.side,d.src.i);
+    document.body.appendChild(g);d.g=g;
+    const loop=()=>{if(!d||!d.on)return;const r=sh.getBoundingClientRect(),E=40,v=14;   // rul, når musen er tæt på kanten
+      if(d.cy>r.bottom-E)sh.scrollTop+=v;else if(d.cy<r.top+E)sh.scrollTop-=v;
+      if(d.cx>r.right-E)sh.scrollLeft+=v;else if(d.cx<r.left+E)sh.scrollLeft-=v;
+      over();raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+  }
+  function target(){const el=document.elementFromPoint(d.cx,d.cy);return el&&el.closest?el.closest('#sheet .hit'):null}
+  function over(){
+    const h=target();sh.querySelectorAll('.dg-over').forEach(x=>{if(x!==h)x.classList.remove('dg-over')});
+    if(h&&h.classList.contains('dg-ok'))h.classList.add('dg-over');
+    d.g.classList.toggle('no',!!(h&&h.classList.contains('dg-no')));
+    d.g.style.left=(d.cx+14)+'px';d.g.style.top=(d.cy+12)+'px';
+  }
+  window.addEventListener('pointermove',e=>{if(!d)return;d.cx=e.clientX;d.cy=e.clientY;
+    if(!d.on){if(Math.hypot(d.cx-d.x,d.cy-d.y)<6)return;start()}
+    e.preventDefault();over()});
+  function end(cancel){
+    if(!d)return;const dd=d,h=dd.on&&!cancel?target():null;d=null;if(!dd.on)return;
+    cancelAnimationFrame(raf);justDragged=true;setTimeout(()=>justDragged=false,0);
+    dd.g.remove();sh.classList.remove('dragging');
+    if(!h||!h.classList.contains('dg-ok')){
+      if(h&&h.classList.contains('dg-no'))toast(dd.src.side==='in'?'En indgang kan kun flyttes til en anden indgang':'En udgang kan kun flyttes til en anden udgang');
+      drawSheet();return}
+    const t={m:+h.dataset.m,side:h.dataset.s,i:+h.dataset.i};
+    snap();const A=arr(dd.src.m,dd.src.side),B=arr(t.m,t.side),other=B[t.i]||null;
+    B[t.i]=A[dd.src.i];A[dd.src.i]=other;sel=t;renderAll();
+    const ls=label(S.mods[dd.src.m],dd.src.side,dd.src.i),lt=label(S.mods[t.m],t.side,t.i);
+    toast(other?`${ls} og ${lt} har byttet plads – Fortryd går tilbage`:`Flyttet fra ${ls} til ${lt} – Fortryd går tilbage`);
+  }
+  window.addEventListener('pointerup',()=>end(false));window.addEventListener('pointercancel',()=>end(true));
+  window.addEventListener('blur',()=>end(true));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&d&&d.on){e.stopImmediatePropagation();end(true)}},true);
+  sh.addEventListener('click',e=>{if(justDragged){e.stopImmediatePropagation();e.preventDefault()}},true);
+})();
+</script>
+</body>
+</html>

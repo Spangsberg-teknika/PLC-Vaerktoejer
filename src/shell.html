@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLC Værktøjer</title>
+<style>
+/* Ramme i LabVIEW-SCADA-stil: grå værktøjslinje, faner med kant, paneler med blå overskrift-ramme */
+:root{--win:#d4d4d4;--face:#e6e6e6;--panel:#dadada;--dark:#7f7f7f;--darker:#4f4f4f;--light:#fff;--ink:#151515;--muted:#4a4a4a;
+  --blue:#1736b8;--green:#2c8a3c;--red:#d0101b;
+  --f:"Segoe UI",Tahoma,Arial,sans-serif;--mono:Consolas,"Lucida Console",monospace;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--win);color:var(--ink);font:13px/1.4 var(--f)}
+button{font:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+
+/* ---------- værktøjslinje ---------- */
+.bar{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;height:48px;padding:0 12px;
+  background:linear-gradient(#f2f2f2,#cfcfcf);border-bottom:1px solid var(--dark);box-shadow:inset 0 -1px 0 #e9e9e9}
+.left{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{display:flex;align-items:center;gap:8px;padding-right:12px;border-right:1px solid #b4b4b4;height:34px}
+.logo b{font:700 16px/1 var(--f);letter-spacing:.14em;white-space:nowrap}
+.logo b span{color:var(--green)}
+.pname{font:700 15px var(--f);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.pname small{font-weight:400;color:var(--red);margin-left:6px;font-size:12px}
+.right{display:flex;justify-content:flex-end}
+.btn{background:linear-gradient(#fbfbfb,#d4d4d4);border:1px solid var(--darker);border-radius:3px;padding:5px 12px;cursor:pointer;color:var(--ink);box-shadow:inset 1px 1px 0 #fff}
+.btn:hover{background:linear-gradient(#fff,#e1e1e1)}
+.btn:active{background:linear-gradient(#cdcdcd,#e6e6e6);box-shadow:inset 1px 1px 2px rgba(0,0,0,.3)}
+.btn.big{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;font-size:15px;font-weight:600;text-align:left}
+.btn.big svg{flex:none}
+.btn.big small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.stop{min-width:118px;padding:6px 18px;font:800 15px var(--f);letter-spacing:.12em;color:var(--red);border:1px solid #3a3a3a;border-radius:3px;cursor:pointer;
+  background:linear-gradient(#f4f4f4,#c9c9c9);box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #9b9b9b}
+.stop:hover{background:linear-gradient(#fff,#d6d6d6)}
+.stop:active{background:linear-gradient(#bdbdbd,#e3e3e3)}
+
+/* ---------- paneler med blå overskrift-ramme ---------- */
+.pan{position:relative;background:var(--panel);border:1px solid var(--dark);border-radius:2px;box-shadow:inset 1px 1px 0 var(--light),inset -1px -1px 0 #b3b3b3;padding:18px 12px 10px}
+.pan>h2{position:absolute;top:-10px;left:50%;transform:translateX(-50%);margin:0;background:var(--light);border:1px solid var(--blue);color:var(--blue);
+  font:700 12px var(--f);letter-spacing:.1em;text-transform:uppercase;padding:1px 10px;white-space:nowrap}
+
+/* ---------- startskærm ---------- */
+#start{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:40px 16px}
+.startgrid{width:min(920px,100%);display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px 18px}
+.hero{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:6px 4px 4px}
+.hero h1{margin:0;font:700 26px var(--f);letter-spacing:.12em}
+.hero h1 span{color:var(--green)}
+.hero p{margin:2px 0 0;color:var(--muted)}
+.col{display:flex;flex-direction:column;gap:10px}
+.recent{display:flex;flex-direction:column;background:var(--light);border:1px solid var(--dark);box-shadow:inset 1px 1px 0 #9a9a9a}
+.rwrap{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid #e1e1e1}
+.rwrap:last-child{border-bottom:0}
+.rwrap .rrow{border-bottom:0}
+.rdel{border:0;background:none;cursor:pointer;padding:0 12px;color:#777;display:grid;place-items:center}
+.rdel:hover{background:#fde8e8;color:var(--red)}
+.rdel svg{display:block}
+.warnbox{background:#fff6d6;border:1px solid #c9a227;padding:6px 8px;font-size:12px}
+.btn.danger{color:var(--red);font-weight:700}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 10px;border:0;border-bottom:1px solid #e1e1e1;background:none;text-align:left;cursor:pointer;color:var(--ink)}
+.rrow:last-child{border-bottom:0}
+.rrow:hover{background:#e8edff}
+.rrow b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrow .p{grid-column:1/-1;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrow .p svg{flex:none}
+.rrow time{font:12px var(--mono);color:var(--muted)}
+.rrow.miss{opacity:.5;cursor:default}
+.rrow.miss:hover{background:none}
+.empty{padding:16px 10px;color:var(--muted)}
+.rec{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+.rec p{margin:0;flex:1}
+
+/* ---------- projektvisning ---------- */
+#proj{flex:1;display:flex;flex-direction:column;min-height:0;padding:8px 10px 10px}
+.tabs{display:flex;align-items:flex-end;gap:2px;padding-left:4px;flex:none;position:relative;z-index:1}
+.tab{border:1px solid var(--dark);border-bottom:0;background:linear-gradient(#e2e2e2,#c4c4c4);padding:5px 16px 4px;margin-bottom:0;cursor:pointer;color:var(--muted);border-radius:3px 3px 0 0;font-weight:600;position:relative;top:1px}
+.tab[aria-selected="true"]{background:var(--face);color:var(--ink);padding:7px 18px 6px;font-weight:700;border-color:var(--darker)}
+.tab .warn{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f2c12e;border:1px solid #8a6a00;margin-left:6px;vertical-align:1px}
+.page{flex:1;min-height:0;display:flex;flex-direction:column;gap:0;background:var(--face);border:1px solid var(--darker);padding:8px 10px 10px}
+/* diagram-faner (flere funktionsdiagrammer i samme projekt) */
+.subtabs{flex:none;display:flex;align-items:flex-end;gap:2px;padding-left:2px;flex-wrap:wrap;position:relative;z-index:1}
+.stab{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--dark);border-bottom:0;background:linear-gradient(#ececec,#d2d2d2);color:var(--muted);
+  border-radius:3px 3px 0 0;padding:3px 6px 3px 12px;cursor:pointer;font-size:12px;font-weight:600;position:relative;top:1px;max-width:220px}
+.stab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stab[aria-selected="true"]{background:#fff;color:var(--ink);border-color:var(--darker);padding-top:5px;padding-bottom:4px}
+.stab .x{border:0;background:none;color:#777;cursor:pointer;padding:0 3px;font-size:14px;line-height:1;border-radius:2px}
+.stab .x:hover{background:#fde8e8;color:var(--red)}
+.stab.solo{padding-right:12px}
+.sadd{border:1px solid var(--dark);border-bottom:0;background:linear-gradient(#f4f4f4,#d6d6d6);border-radius:3px 3px 0 0;padding:2px 10px 3px;cursor:pointer;font:700 15px/1 var(--f);color:var(--green);position:relative;top:1px}
+.sadd:hover{background:linear-gradient(#fff,#e1e1e1)}
+.strip{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.8fr);gap:14px}
+.nums{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center}
+.num{display:flex;flex-direction:column;align-items:center;gap:2px}
+.num label{font-size:12px;color:var(--ink)}
+.num output{min-width:70px;padding:2px 8px;background:#eef0ee;border:1px solid var(--dark);box-shadow:inset 1px 1px 0 #8f8f8f;text-align:right;font:600 15px var(--mono);font-variant-numeric:tabular-nums}
+.leds{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.led{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px}
+.led i{width:24px;height:24px;border-radius:50%;border:1px solid #2b2b2b;box-shadow:inset 0 -2px 3px rgba(0,0,0,.35)}
+.led.g i{background:radial-gradient(circle at 35% 30%,#d3ffd9 0 12%,#4fd65f 35%,#1e7a2a 100%)}
+.led.r i{background:radial-gradient(circle at 35% 30%,#ffd6d6 0 12%,#ee3b30 35%,#8d1510 100%)}
+.led.y i{background:radial-gradient(circle at 35% 30%,#fff3c9 0 12%,#f5c73a 35%,#8f6a00 100%)}
+.led.off i{background:radial-gradient(circle at 35% 30%,#9aa29a 0 10%,#59605a 45%,#2f3430 100%)!important}
+.msg{margin-top:6px;text-align:center;font-size:12px;color:var(--muted);min-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg.w{color:#7a5a00;font-weight:600}
+.tabs .sp{flex:1}
+.mini{display:none;align-items:center;gap:10px;font-size:12px;color:var(--muted);padding:0 4px 3px}
+.mini .ml{display:inline-flex;align-items:center;gap:4px}
+.mini .ml i{width:11px;height:11px;border-radius:50%;border:1px solid #2b2b2b}
+.mini .ml.g i{background:#3ccf5a}.mini .ml.r i{background:#e5332a}.mini .ml.y i{background:#f2c12e}.mini .ml.off i{background:#555}
+.fold{border:1px solid var(--dark);background:linear-gradient(#f4f4f4,#d0d0d0);border-radius:2px;padding:1px 8px;font-size:12px;cursor:pointer;margin:0 2px 3px 8px}
+.collapsed .strip{display:none}.collapsed .mini{display:flex}
+.work{flex:1;min-height:0;position:relative;border:1px solid var(--dark)}
+/* status i værktøjslinjen */
+.mid{display:flex;align-items:center;justify-content:center;gap:16px;min-width:0}
+.stat{display:flex;align-items:center;gap:12px;flex:none}
+.sled{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink);cursor:default;white-space:nowrap}
+.sled i{width:14px;height:14px;border-radius:50%;border:1px solid #2b2b2b;box-shadow:inset 0 -1px 2px rgba(0,0,0,.35)}
+.sled.g i{background:radial-gradient(circle at 35% 30%,#d3ffd9 0 12%,#4fd65f 35%,#1e7a2a 100%)}
+.sled.r i{background:radial-gradient(circle at 35% 30%,#ffd6d6 0 12%,#ee3b30 35%,#8d1510 100%)}
+.sled.y i{background:radial-gradient(circle at 35% 30%,#fff3c9 0 12%,#f5c73a 35%,#8f6a00 100%)}
+.sled.off{color:var(--muted)}
+.sled.off i{background:radial-gradient(circle at 35% 30%,#9aa29a 0 10%,#59605a 45%,#2f3430 100%)!important}
+.sled.y:not(.off){cursor:help}
+.wtip{position:fixed;z-index:70;min-width:220px;max-width:380px;background:#ffffe1;color:#111;border:1px solid #6b6b6b;box-shadow:2px 2px 5px rgba(0,0,0,.3);padding:7px 10px;font-size:12px}
+.wtip b{display:block;margin:4px 0 2px}.wtip b:first-child{margin-top:0}
+.wtip ul{margin:0;padding-left:16px}
+.work iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--win)}
+
+/* ---------- dialog ---------- */
+.dlg{position:fixed;inset:0;background:rgba(20,20,20,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.dlg .pan{width:min(440px,100%);padding:26px 18px 16px;display:flex;flex-direction:column;gap:12px;box-shadow:inset 1px 1px 0 #fff,0 10px 30px rgba(0,0,0,.4)}
+.dlg p{margin:0}
+.dlg input{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--dark);box-shadow:inset 1px 1px 0 #9a9a9a;border-radius:0;width:100%}
+.dlg .row{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.dlg .err{color:var(--red);font-size:12px;min-height:16px}
+.ver{grid-column:1/-1;display:flex;justify-content:flex-end;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.ver b{font-family:var(--mono);color:var(--ink)}
+.linkbtn{border:0;background:none;color:var(--blue);text-decoration:underline;cursor:pointer;padding:0;font-size:12px}
+.notes{margin:0;padding-left:18px;max-height:180px;overflow:auto}
+.vrow{display:flex;gap:18px;font-size:12px;color:var(--muted)}.vrow b{font-family:var(--mono);color:var(--ink);font-size:14px}
+.steps{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.steps li{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start}
+.steps li i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d3ffd9 0 12%,#4fd65f 35%,#1e7a2a 100%);border:1px solid #222;color:#fff;font:700 12px/21px var(--f);text-align:center;font-style:normal}
+.steps code{font:12px var(--mono);background:#fff;border:1px solid var(--dark);padding:1px 5px;white-space:nowrap}
+.chk{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.ok{color:var(--green);font-weight:700}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#202020;color:#fff;padding:7px 14px;border-radius:2px;z-index:60;max-width:calc(100% - 32px)}
+@media (max-width:760px){.startgrid{grid-template-columns:1fr}.bar{grid-template-columns:auto 1fr auto}.logo b{display:none}}
+
+/* v3.2: én skarp streg pr. kant i stedet for dobbelte 3D-kanter */
+.pan{border:1px solid #4f4f4f;box-shadow:none}
+.dlg .pan{box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.recent{border:1px solid #6f6f6f;box-shadow:none}
+.dlg input{border:1px solid #6f6f6f;box-shadow:none}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="left">
+    <div class="logo" title="PLC TEKNIKA">
+      <svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><rect x="4" y="3" width="32" height="34" rx="3" fill="#d6d9d4" stroke="#0b0e0c"/><rect x="9" y="7" width="22" height="9" rx="1" fill="#2f7d3b"/><circle cx="12" cy="22" r="2.2" fill="#3ccf5a"/><circle cx="18" cy="22" r="2.2" fill="#f2c230"/><circle cx="24" cy="22" r="2.2" fill="#e04b3c"/><path d="M9 28h22M9 32h22" stroke="#6f7771" stroke-width="2"/></svg>
+      <b>PLC <span>TEKNIKA</span></b>
+    </div>
+    <button class="btn" id="bSave" title="Ctrl+S" hidden>Gem</button>
+    <button class="btn" id="bSaveAs" title="Ctrl+Shift+S" hidden>Gem som…</button>
+  </div>
+  <div class="mid">
+    <div class="pname" id="pname">PLC Værktøjer</div>
+    <div class="stat" id="stat" hidden>
+      <span class="sled g" id="sSaved"><i></i>Gemt</span>
+      <span class="sled r" id="sDirty"><i></i>Ikke gemt</span>
+      <span class="sled y" id="sWarn" tabindex="0"><i></i>Advarsel</span>
+    </div>
+  </div>
+  <div class="right"><button class="stop" id="bStop" title="Luk projektet og gå til startskærmen" hidden>STOP</button></div>
+</header>
+
+<!-- ======== STARTSKÆRM ======== -->
+<section id="start">
+  <div class="startgrid">
+    <div class="hero">
+      <svg viewBox="0 0 40 40" width="54" height="54" aria-hidden="true"><rect x="4" y="3" width="32" height="34" rx="3" fill="#d6d9d4" stroke="#0b0e0c"/><rect x="9" y="7" width="22" height="9" rx="1" fill="#2f7d3b"/><circle cx="12" cy="22" r="2.2" fill="#3ccf5a"/><circle cx="18" cy="22" r="2.2" fill="#f2c230"/><circle cx="24" cy="22" r="2.2" fill="#e04b3c"/><path d="M9 28h22M9 32h22" stroke="#6f7771" stroke-width="2"/></svg>
+      <div><h1>PLC <span>TEKNIKA</span></h1><p>Funktionsdiagram og styrestrømsskema i ét projekt</p></div>
+    </div>
+    <div class="pan rec" id="recBox" hidden><h2>Gendannet</h2>
+      <p id="recTxt"></p><button class="btn" id="recOpen">Åbn</button><button class="btn" id="recDrop">Kassér</button>
+    </div>
+    <div class="pan col"><h2>Projekt</h2>
+      <button class="btn big" id="bNew"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="5" y="2" width="18" height="24" fill="#fff" stroke="#333"/><path d="M14 9v10M9 14h10" stroke="#2c8a3c" stroke-width="3"/></svg><span>Nyt projekt<small>Starter et tomt projekt</small></span></button>
+      <button class="btn big" id="bOpen"><svg width="28" height="28" viewBox="0 0 28 28"><path d="M2 7h9l2 3h13v14H2z" fill="#f5d77a" stroke="#6b5200"/><path d="M2 12h24" stroke="#6b5200"/></svg><span>Åbn gammelt projekt<small>Vælg en .plc-fil</small></span></button>
+    </div>
+    <div class="pan"><h2>Seneste projekter</h2>
+      <div class="recent" id="recent"></div>
+    </div>
+    <div class="ver"><span>Version <b id="verNo">–</b></span><button class="linkbtn" id="verCheck">Søg efter opdatering</button></div>
+  </div>
+</section>
+
+<!-- ======== PROJEKT ======== -->
+<section id="proj" hidden>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-fd" data-t="fd" aria-selected="true">Funktionsdiagram</button>
+    <button class="tab" role="tab" id="tab-ss" data-t="ss" aria-selected="false">Styrestrømsskema</button>
+  </nav>
+  <div class="page">
+    <div class="subtabs" id="subtabs"></div>
+    <div class="work">
+      <iframe id="f-fd" title="Funktionsdiagram"></iframe>
+      <iframe id="f-ss" title="Styrestrømsskema" hidden></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ======== DIALOGER ======== -->
+<div class="dlg" id="dName" hidden><div class="pan"><h2>Nyt projekt</h2>
+  <p>Hvad skal projektet hedde?</p>
+  <input id="nameIn" type="text" placeholder="fx Boremaskine" maxlength="80">
+  <div class="err" id="nameErr"></div>
+  <div class="row"><button class="btn" data-x>Annullér</button><button class="btn" id="nameOk"><b>Opret</b></button></div>
+</div></div>
+<div class="dlg" id="dUpd" hidden><div class="pan"><h2>Ny version</h2>
+  <p id="updHead"></p>
+  <div class="vrow"><span>Du har <b id="updCur"></b></span><span>Ny version <b id="updNew"></b></span></div>
+  <div id="updNotesWrap"><p style="margin-bottom:4px"><b>Hvad er nyt:</b></p><ul class="notes" id="updNotes"></ul></div>
+  <div class="err" id="updErr"></div>
+  <div class="row" id="updBtns"><button class="btn" data-x>Senere</button><button class="btn" id="updGo"><b>Opdatér nu</b></button></div>
+</div></div>
+<div class="dlg" id="dDel" hidden><div class="pan"><h2>Slet</h2>
+  <p id="delTxt"></p>
+  <div class="warnbox" id="delGrp" hidden>⚠ Filen ligger i <b>gruppemappen</b>. Sletter du den, forsvinder den for <b>alle</b> i gruppen. Den kan gendannes fra OneDrives papirkurv.</div>
+  <p class="msg" style="text-align:left;margin:0">"Slet filen" lægger den i Windows' papirkurv, så den kan gendannes.</p>
+  <div class="err" id="delErr"></div>
+  <div class="row"><button class="btn" data-x>Annullér</button><button class="btn" id="delList">Fjern fra listen</button><button class="btn danger" id="delFile">Slet filen</button></div>
+</div></div>
+<div class="dlg" id="dRen" hidden><div class="pan"><h2>Diagrammets navn</h2>
+  <p>Hvad skal diagrammet hedde?</p>
+  <input id="renIn" type="text" placeholder="fx Boring" maxlength="60">
+  <div class="err" id="renErr"></div>
+  <div class="row"><button class="btn" data-x>Annullér</button><button class="btn" id="renOk"><b>OK</b></button></div>
+</div></div>
+<div class="dlg" id="dFdDel" hidden><div class="pan"><h2>Slet diagram</h2>
+  <p id="fdDelTxt"></p>
+  <div class="row"><button class="btn" data-x>Annullér</button><button class="btn danger" id="fdDelOk">Slet diagrammet</button></div>
+</div></div>
+<div class="dlg" id="dAsk" hidden><div class="pan"><h2>Ikke gemt</h2>
+  <p id="askTxt"></p>
+  <div class="row"><button class="btn" data-x>Annullér</button><button class="btn" id="askNo">Gem ikke</button><button class="btn" id="askYes"><b>Gem</b></button></div>
+</div></div>
+
+<script>
+/* ---------- lager ----------
+   Programmet (Go) giver et lager (window.__plcLS), der gemmes i %APPDATA%\PLC-Vaerktoejer ved hver ændring.
+   Værktøjerne i fanerne gemmer deres tilstand under disse nøgler: */
+const FD='plc-funktionsdiagram-v1', SS='plc-styrestroem-v2', META='plc-suite-meta', RECENT='plc-recent';
+const FDL='plc-fd-list';   // alle funktionsdiagrammer i projektet: {active, items:[{name,data}]} – det aktive ligger i FD
+const LS=window.__plcLS||window.localStorage;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get=k=>{try{return LS.getItem(k)}catch(e){return null}};
+const put=(k,v)=>{try{v==null?LS.removeItem(k):LS.setItem(k,v)}catch(e){}};
+const getJ=(k,d)=>{try{const v=JSON.parse(get(k));return v==null?d:v}catch(e){return d}};
+let meta=getJ(META,null);           // {open,path,name,saved}  saved = øjebliksbillede ved sidste gem
+let tab='fd',loading=false;
+
+/* ---------- flere funktionsdiagrammer ---------- */
+const DEFNAME='Diagram 1';
+const CLEANFD=JSON.stringify({title:'',cols:30,step0:'',inputs:[],outputs:[],trans:[]});
+function fdList(){let l=getJ(FDL,null);
+  if(!isObj(l)||!Array.isArray(l.items)||!l.items.length)l={active:0,items:[{name:DEFNAME,data:null}]};
+  l.items=l.items.map(x=>({name:String((x&&x.name)||DEFNAME),data:x&&typeof x.data==='string'?x.data:null}));
+  l.active=Math.max(0,Math.min(l.items.length-1,l.active|0));return l}
+function setFdList(l){put(FDL,l.items.length===1&&l.items[0].name===DEFNAME?null:JSON.stringify(l))}
+function fdAll(){const l=fdList();return l.items.map((x,i)=>({name:x.name,data:i===l.active?get(FD):x.data}))}
+function snapshot(){const a=fdAll();
+  return a.length===1&&a[0].name===DEFNAME?JSON.stringify({fd:get(FD),ss:get(SS)}):JSON.stringify({fdl:a,ss:get(SS)})}
+const dirty=()=>!!(meta&&meta.open&&snapshot()!==meta.saved);
+function setMeta(m){meta=m;put(META,m?JSON.stringify(m):null)}
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}
+
+/* ---------- seneste projekter ---------- */
+function recentList(){return getJ(RECENT,[])}
+function addRecent(path,name){if(!path)return;const l=recentList().filter(r=>r.path.toLowerCase()!==path.toLowerCase());l.unshift({path,name,t:Date.now()});put(RECENT,JSON.stringify(l.slice(0,5)))}
+async function drawRecent(){
+  const l=recentList();
+  if(!l.length){$('recent').innerHTML='<div class="empty">Ingen projekter endnu. Opret et nyt for at komme i gang.</div>';return}
+  let ex=l.map(()=>true);
+  try{if(window.plcExists)ex=JSON.parse(await window.plcExists(JSON.stringify(l.map(r=>r.path))))}catch(e){}
+  $('recent').innerHTML=l.map((r,i)=>{const d=new Date(r.t),ds=d.toLocaleDateString('da-DK',{day:'2-digit',month:'2-digit',year:'numeric'});
+    const dir=String(r.path).split(/[\\/]/).slice(-2,-1)[0]||'';
+    return `<div class="rwrap"><button class="rrow${ex[i]?'':' miss'}" data-i="${i}" title="${esc(r.path)}" ${ex[i]?'':'disabled'}><b>${esc(r.name)}</b><time>${ds}</time><span class="p"><svg width="13" height="11" viewBox="0 0 13 11" aria-hidden="true"><path d="M.5 1.5h4l1 1.5h7v7.5H.5z" fill="#f5d77a" stroke="#8a6d10"/></svg>${esc(dir)}${ex[i]?'':' – filen findes ikke længere'}</span></button>`+
+      `<button class="rdel" data-del="${i}" data-ex="${ex[i]?1:0}" title="Slet eller fjern fra listen" aria-label="Slet ${esc(r.name)}"><svg width="16" height="18" viewBox="0 0 16 18"><path d="M2 4h12M6 4V2h4v2M3.5 4l1 12h7l1-12M6.5 7v7M9.5 7v7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></div>`}).join('');
+}
+$('recent').addEventListener('click',e=>{
+  const d=e.target.closest('.rdel');if(d){delRecent(+d.dataset.del,d.dataset.ex==='1');return}
+  const b=e.target.closest('.rrow');if(!b||b.disabled)return;openPath(recentList()[+b.dataset.i].path)});
+function delRecent(i,exists){
+  const r=recentList()[i];if(!r)return;
+  const grp=/studiegruppe\s*-\s*gruppe\s*1/i.test(r.path);
+  $('delTxt').innerHTML=`Hvad vil du gøre med <b>${esc(r.name)}</b>?<br><span style="font:11px var(--mono);color:var(--muted)">${esc(r.path)}</span>`;
+  $('delGrp').hidden=!(exists&&grp);$('delFile').hidden=!exists;$('delErr').textContent='';$('dDel').hidden=false;
+  const drop=()=>{const l=recentList();l.splice(i,1);put(RECENT,JSON.stringify(l));drawRecent()};
+  $('delList').onclick=()=>{$('dDel').hidden=true;drop();toast('Fjernet fra listen – filen er ikke slettet')};
+  $('delFile').onclick=async()=>{
+    if(!window.plcTrashFile){$('delErr').textContent='Sletning virker kun i programmet';return}
+    try{await window.plcTrashFile(r.path);$('dDel').hidden=true;drop();toast('Filen er lagt i papirkurven')}
+    catch(e){$('delErr').textContent='Kunne ikke slette: '+(e.message||e)}};
+}
+
+/* ---------- gendannelse (ikke-gemt arbejde eller data fra den gamle version) ---------- */
+function drawRecovery(){
+  let txt=null;
+  if(meta&&meta.open&&dirty())txt=`Der er ikke-gemte ændringer i <b>${esc(meta.name)}</b> fra sidst.`;
+  else if(!meta&&(get(FD)||get(SS)))txt='Dit arbejde fra den tidligere version af programmet er gemt her. Åbn det, og gem det som et projekt.';
+  $('recBox').hidden=!txt;if(txt)$('recTxt').innerHTML=txt;
+}
+$('recOpen').onclick=()=>{if(!meta)setMeta({open:true,path:null,name:'Tidligere arbejde',saved:'(ny)'});else meta.open=true,setMeta(meta);showProject(false)};
+$('recDrop').onclick=()=>{put(FD,null);put(FDL,null);put(SS,null);setMeta(null);drawStart()};
+
+/* ---------- visninger ---------- */
+function drawStart(){
+  $('start').hidden=false;$('proj').hidden=true;['bSave','bSaveAs','bStop','stat'].forEach(i=>$(i).hidden=true);hideWarnTip();
+  $('pname').textContent='PLC Værktøjer';document.title='PLC Værktøjer';
+  drawRecovery();drawRecent();
+}
+function showProject(freshSaved,after){
+  $('start').hidden=true;$('proj').hidden=false;['bSave','bSaveAs','bStop','stat'].forEach(i=>$(i).hidden=false);
+  loading=true;let n=0;
+  const done=()=>{if(++n<2)return;loading=false;
+    // værktøjerne skriver deres starttilstand, når de indlæses – det tæller ikke som en ændring
+    if(freshSaved){meta.saved=snapshot();setMeta(meta)}
+    refresh();if(after)after()};
+  ['fd','ss'].forEach(t=>{const f=$('f-'+t);f.onload=done;f.src='/'+t+'?'+Date.now()});
+  selectTab(tab);refresh();
+}
+function selectTab(t){tab=t;
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));
+  $('f-fd').hidden=t!=='fd';$('f-ss').hidden=t!=='ss';$('subtabs').hidden=t!=='fd';refresh();
+  try{$('f-'+t).contentWindow.focus()}catch(e){}}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)selectTab(b.dataset.t)});
+
+/* ---------- status og advarsler ---------- */
+function fdWarn(fd){
+  const w=[];if(!fd)return w;
+  const tr=(fd.trans||[]).filter(t=>t.b>0&&t.b<fd.cols).sort((a,b)=>a.b-b.b);
+  tr.forEach((t,i)=>{const c=String(t.tno||'').trim(),n=c?(/^\d+$/.test(c)?'Tran'+c:c):'Tran'+(i+1);if(!String(t.cond||'').trim())w.push(n+' mangler betingelse')});
+  [...(fd.inputs||[]),...(fd.outputs||[])].forEach(t=>{if(!String(t.name||'').trim())w.push('Et signal mangler navn')});
+  return [...new Set(w)];
+}
+function analyse(){
+  const all=fdAll(),fdGroups=all.map(x=>{let o=null;try{o=JSON.parse(x.data)}catch(e){}return {name:x.name,warn:fdWarn(o)}});
+  const ss=getJ(SS,null)||{mods:[]},sw=[];
+  (ss.mods||[]).forEach(m=>{
+    const lab=(side,i)=>side==='in'?m.inPre+(m.inStart+i):m.outPre+(m.outStart+i);
+    if(m.kind!=='out')(m.ins||[]).slice(0,m.inN).forEach((c,i)=>{if(c&&!String(c.name||'').trim())sw.push(lab('in',i)+' mangler navn')});
+    if(m.kind!=='in')(m.outs||[]).slice(0,m.outN).forEach((c,i)=>{if(c&&!String(c.name||'').trim())sw.push(lab('out',i)+' mangler navn')});
+  });
+  const groups=fdGroups.filter(g=>g.warn.length).map(g=>({title:'Funktionsdiagram'+(all.length>1?' – '+g.name:''),warn:g.warn}));
+  if(sw.length)groups.push({title:'Styrestrømsskema',warn:[...new Set(sw)]});
+  return {fd:groups.some(g=>g.title.startsWith('Funk')),ss:sw.length>0,groups,fdNames:fdGroups.map(g=>g.warn.length>0)};
+}
+let lastA=null;
+function refresh(){
+  if($('proj').hidden)return;
+  const a=analyse(),d=dirty();lastA=a;
+  $('sSaved').classList.toggle('off',d);$('sDirty').classList.toggle('off',!d);$('sWarn').classList.toggle('off',!a.groups.length);
+  ['fd','ss'].forEach(t=>{const b=$('tab-'+t);b.querySelector('.warn')?.remove();if(a[t])b.insertAdjacentHTML('beforeend','<span class="warn" title="Advarsel – hold musen over den gule lampe øverst"></span>')});
+  const name=meta?meta.name:'';$('pname').textContent=name;$('pname').title=meta&&meta.path?'Gemt i '+meta.path:'Ikke gemt som fil endnu';
+  document.title=name+' – PLC Værktøjer';
+  drawSubtabs(a);if(!tip.hidden)showWarnTip();
+}
+/* hold musen over Advarsel = liste over det, der mangler */
+const tip=document.createElement('div');tip.className='wtip';tip.hidden=true;document.body.appendChild(tip);let tipPin=false;
+function showWarnTip(){
+  const a=lastA||analyse(),w=$('sWarn');
+  tip.innerHTML=a.groups.length?a.groups.map(g=>`<b>${esc(g.title)}</b><ul>${g.warn.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`).join(''):'Ingen advarsler – alt er udfyldt.';
+  tip.hidden=false;const r=w.getBoundingClientRect(),tw=tip.offsetWidth;
+  tip.style.left=Math.max(6,Math.min(r.left+r.width/2-tw/2,innerWidth-tw-6))+'px';tip.style.top=(r.bottom+8)+'px';
+}
+function hideWarnTip(){tip.hidden=true;tipPin=false}
+$('sWarn').addEventListener('mouseenter',showWarnTip);
+$('sWarn').addEventListener('mouseleave',()=>{if(!tipPin)hideWarnTip()});
+$('sWarn').addEventListener('focus',showWarnTip);$('sWarn').addEventListener('blur',hideWarnTip);
+$('sWarn').addEventListener('click',()=>{tipPin=!tipPin;tipPin?showWarnTip():hideWarnTip()});
+
+/* ---------- diagram-faner ---------- */
+function drawSubtabs(a){
+  const l=fdList(),solo=l.items.length===1,wf=(a&&a.fdNames)||[];
+  $('subtabs').innerHTML=l.items.map((x,i)=>`<div class="stab${solo?' solo':''}" role="tab" data-fi="${i}" aria-selected="${i===l.active}" title="Dobbeltklik for at omdøbe"><span>${esc(x.name)}</span>${wf[i]&&!solo?'<span class="warn" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#f2c12e;border:1px solid #8a6a00"></span>':''}${solo?'':`<button class="x" data-fdel="${i}" title="Slet diagrammet" aria-label="Slet ${esc(x.name)}">×</button>`}</div>`).join('')+
+    '<button class="sadd" id="fdAdd" title="Nyt funktionsdiagram i samme projekt" aria-label="Nyt funktionsdiagram">+</button>';
+}
+function reloadFd(){
+  const wasClean=!dirty(),f=$('f-fd');loading=true;
+  f.onload=()=>{loading=false;if(wasClean&&meta){meta.saved=snapshot();setMeta(meta)}refresh()};
+  f.src='/fd?'+Date.now();refresh();
+}
+function switchFd(i){const l=fdList();if(i===l.active||!l.items[i])return;
+  l.items[l.active].data=get(FD);l.active=i;put(FD,l.items[i].data);setFdList(l);reloadFd()}
+function renameFd(i,after){const l=fdList();if(!l.items[i])return;
+  $('renIn').value=l.items[i].name;$('renErr').textContent='';$('dRen').hidden=false;setTimeout(()=>{$('renIn').focus();$('renIn').select()},0);
+  $('renOk').onclick=()=>{const n=$('renIn').value.trim();if(!n){$('renErr').textContent='Skriv et navn.';return}
+    const l2=fdList();l2.items[i].name=n;setFdList(l2);$('dRen').hidden=true;refresh()};
+}
+$('renIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('renOk').click()});
+$('subtabs').addEventListener('click',e=>{
+  if(e.target.closest('#fdAdd')){
+    const l=fdList();l.items[l.active].data=get(FD);
+    let n=l.items.length+1;while(l.items.some(x=>x.name==='Diagram '+n))n++;
+    l.items.push({name:'Diagram '+n,data:CLEANFD});l.active=l.items.length-1;put(FD,CLEANFD);setFdList(l);
+    const f=$('f-fd');loading=true;f.onload=()=>{loading=false;refresh()};f.src='/fd?'+Date.now();refresh();
+    renameFd(l.active);return}
+  const x=e.target.closest('[data-fdel]');
+  if(x){const i=+x.dataset.fdel,l=fdList();
+    $('fdDelTxt').innerHTML=`Vil du slette diagrammet <b>${esc(l.items[i].name)}</b>? Projektfilen ændres først, når du trykker Gem.`;$('dFdDel').hidden=false;
+    $('fdDelOk').onclick=()=>{$('dFdDel').hidden=true;const l2=fdList();l2.items[l2.active].data=get(FD);
+      const wasActive=i===l2.active;l2.items.splice(i,1);
+      if(wasActive){l2.active=Math.min(i,l2.items.length-1);put(FD,l2.items[l2.active].data);setFdList(l2);const f=$('f-fd');loading=true;f.onload=()=>{loading=false;refresh()};f.src='/fd?'+Date.now()}
+      else{if(i<l2.active)l2.active--;setFdList(l2)}
+      refresh();toast('Diagrammet er slettet')};
+    return}
+  const t=e.target.closest('.stab');if(t)switchFd(+t.dataset.fi);
+});
+$('subtabs').addEventListener('dblclick',e=>{const t=e.target.closest('.stab');if(t&&!e.target.closest('.x'))renameFd(+t.dataset.fi)});
+window.__plcOnChange=()=>{if(!loading)refresh()};   // kaldes af lageret, hver gang et værktøj gemmer
+
+/* ---------- projektfil (.plc) ---------- */
+function projectText(){
+  const p=k=>{try{return JSON.parse(get(k))}catch(e){return null}};
+  const pj=t=>{try{return JSON.parse(t)}catch(e){return null}};
+  const all=fdAll(),multi=!(all.length===1&&all[0].name===DEFNAME);
+  const o={format:'PLC-Vaerktoejer',version:multi?2:1,name:meta.name,saved:new Date().toISOString(),funktionsdiagram:pj(all[0].data),styrestroemsskema:p(SS)};
+  if(multi)o.funktionsdiagrammer=all.map(x=>({name:x.name,diagram:pj(x.data)}));   // version 2: alle diagrammer (det første står også ovenfor, så ældre versioner kan læse det)
+  return JSON.stringify(Object.assign({},meta.extra||{},o),null,1);
+}
+/* ---------- gamle filer: udfyld huller, men slet aldrig noget ----------
+   Felter, programmet ikke kender, bevares uændret, så en fil aldrig mister data ved at blive åbnet og gemt. */
+const FORMAT=2;
+const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+const int=(v,d,lo,hi)=>{v=Math.round(+v);return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):d};
+function normFD(o){
+  if(o==null)return {ok:true,data:null};
+  if(!isObj(o))return {ok:false};
+  const r=Object.assign({},o);
+  r.cols=int(r.cols,30,4,200);r.title=String(r.title??'');r.step0=String(r.step0??'');
+  for(const k of ['inputs','outputs'])r[k]=(Array.isArray(r[k])?r[k]:[]).filter(isObj).map(x=>{
+    const c=(Array.isArray(x.cells)?x.cells:[]).map(Boolean);while(c.length<r.cols)c.push(false);
+    return Object.assign({},x,{name:String(x.name??''),cells:c})});
+  r.trans=(Array.isArray(r.trans)?r.trans:[]).filter(t=>isObj(t)&&Number.isFinite(+t.b)).map(t=>Object.assign({},t,{b:Math.round(+t.b),cond:String(t.cond??''),step:String(t.step??'')}));
+  return {ok:true,data:r};
+}
+function normSS(o){
+  if(o==null)return {ok:true,data:null};
+  if(!isObj(o)||!Array.isArray(o.mods))return {ok:false};
+  const ch=c=>isObj(c)?Object.assign({},c,{sym:String(c.sym||''),name:String(c.name??''),nc:!!c.nc,txt:String(c.txt??'')}):null;
+  const r=Object.assign({},o);
+  r.mods=o.mods.filter(isObj).map((m,i)=>{const x=Object.assign({},m);
+    if(!['in','out','plc'].includes(x.kind))x.kind='plc';
+    x.id=String(x.id||('m'+Date.now()%100000+i));x.title=String(x.title??'');
+    x.inN=int(x.inN,12,1,48);x.outN=int(x.outN,12,1,48);x.inStart=int(x.inStart,0,0,999);x.outStart=int(x.outStart,0,0,999);
+    x.inPre=String(x.inPre??'In');x.outPre=String(x.outPre??'Out');
+    x.ins=(Array.isArray(x.ins)?x.ins:[]).map(ch);while(x.ins.length<x.inN)x.ins.push(null);
+    x.outs=(Array.isArray(x.outs)?x.outs:[]).map(ch);while(x.outs.length<x.outN)x.outs.push(null);
+    return x});
+  return {ok:true,data:r};
+}
+function loadProject(text,path){
+  let o;try{o=JSON.parse(String(text).replace(/^\uFEFF/,''))}catch(e){throw new Error('Filen kan ikke læses – den er ikke et gyldigt projekt')}
+  if(!isObj(o))throw new Error('Filen er ikke et PLC Værktøjer-projekt');
+  const fname=String(path).split(/[\\/]/).pop().replace(/\.(plc|json)$/i,'');
+  let fdIn,ssIn,legacy=false,newer=false,extra={};
+  if(o.format==='PLC-Vaerktoejer'){
+    newer=(+o.version||1)>FORMAT;fdIn=o.funktionsdiagram;ssIn=o.styrestroemsskema;
+    for(const k in o)if(!['format','version','name','saved','funktionsdiagram','styrestroemsskema','funktionsdiagrammer'].includes(k))extra[k]=o[k];
+  }else if(Array.isArray(o.inputs)||Array.isArray(o.trans)){legacy=true;fdIn=o;ssIn=null}       // gammel funktionsdiagram-fil (.json)
+  else if(Array.isArray(o.mods)){legacy=true;fdIn=null;ssIn=o}                                   // gammel styrestrøms-fil (.json)
+  else throw new Error('Filen er ikke et PLC Værktøjer-projekt');
+  let items;
+  if(!legacy&&Array.isArray(o.funktionsdiagrammer)&&o.funktionsdiagrammer.length)
+    items=o.funktionsdiagrammer.map((x,i)=>{const r=normFD(isObj(x)?x.diagram:undefined);return {name:String((isObj(x)&&x.name)||('Diagram '+(i+1))),f:r}});
+  else items=[{name:DEFNAME,f:normFD(fdIn)}];
+  const g=normSS(ssIn),damaged=items.some(x=>!x.f.ok)||!g.ok;
+  const js=x=>x.f.ok&&x.f.data?JSON.stringify(x.f.data):null;
+  put(FD,js(items[0]));setFdList({active:0,items:items.map(x=>({name:x.name,data:js(x)}))});
+  put(SS,g.ok&&g.data?JSON.stringify(g.data):null);
+  const name=(!legacy&&o.name)||fname;
+  // nyere, beskadigede og gamle .json-filer overskrives aldrig – de gemmes som ny .plc-fil
+  const safe=!(legacy||newer||damaged);
+  setMeta({open:true,path:safe?path:null,name,saved:legacy?'(ny)':'',extra,origin:safe?null:path});
+  if(safe)addRecent(path,name);
+  showProject(!legacy);
+  if(newer)setTimeout(()=>toast('Filen er lavet med en nyere version. Den åbnes, men gemmes som en ny fil, så originalen ikke ændres.'),300);
+  else if(damaged)setTimeout(()=>toast('En del af filen kunne ikke læses, og den fane er tom. Originalen bliver ikke overskrevet.'),300);
+  else if(legacy)setTimeout(()=>toast('Gammel fil åbnet. Tryk Gem for at gemme den som et .plc-projekt.'),300);
+}
+async function openPath(path){
+  try{loadProject(await window.plcReadFile(path),path)}catch(e){toast('Kunne ikke åbne: '+(e.message||e));drawRecent()}
+}
+async function save(asNew){
+  if(!meta)return false;
+  let path=meta.path;
+  if(asNew||!path){path=await window.plcPickSavePath(meta.name+'.plc');if(!path)return false;
+    if(meta.origin&&String(path).toLowerCase()===String(meta.origin).toLowerCase()){toast('Vælg et andet filnavn, så originalen ikke overskrives');return false}
+    meta.name=String(path).split(/[\\/]/).pop().replace(/\.plc$/i,'')}
+  try{await window.plcWriteFile(path,projectText())}catch(e){toast('Kunne ikke gemme: '+(e.message||e));return false}
+  meta.path=path;meta.origin=null;meta.saved=snapshot();setMeta(meta);addRecent(path,meta.name);refresh();toast('Gemt: '+path);return true;
+}
+$('bSave').onclick=()=>save(false);
+$('bSaveAs').onclick=()=>save(true);
+
+/* ---------- nyt / åbn ---------- */
+$('bNew').onclick=()=>{$('nameIn').value='';$('nameErr').textContent='';$('dName').hidden=false;setTimeout(()=>$('nameIn').focus(),0)};
+$('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('nameOk').click()});
+$('nameOk').onclick=async()=>{
+  const n=$('nameIn').value.trim().replace(/[\\/:*?"<>|]/g,'');
+  if(!n){$('nameErr').textContent='Skriv et navn.';return}
+  const path=await window.plcPickSavePath(n+'.plc');if(!path)return;   // Windows "Gem som"
+  $('dName').hidden=true;
+  put(FD,null);put(FDL,null);put(SS,null);
+  setMeta({open:true,path,name:String(path).split(/[\\/]/).pop().replace(/\.plc$/i,''),saved:''});
+  tab='fd';showProject(true,()=>save(false));                           // opret filen med det samme
+};
+$('bOpen').onclick=async()=>{
+  let r;try{r=await window.plcOpenProject()}catch(e){toast('Kunne ikke åbne: '+(e.message||e));return}
+  if(!r)return;const o=JSON.parse(r);
+  try{loadProject(o.text,o.path)}catch(e){toast(e.message||String(e))}
+};
+
+/* ---------- STOP ---------- */
+function ask(txt){return new Promise(res=>{$('askTxt').innerHTML=txt;$('dAsk').hidden=false;
+  $('askYes').onclick=()=>{$('dAsk').hidden=true;res('yes')};$('askNo').onclick=()=>{$('dAsk').hidden=true;res('no')};
+  $('dAsk').querySelector('[data-x]').onclick=()=>{$('dAsk').hidden=true;res('cancel')};setTimeout(()=>$('askYes').focus(),0)})}
+$('bStop').onclick=async()=>{
+  if(dirty()){const a=await ask(`Projektet <b>${esc(meta.name)}</b> har ændringer, der ikke er gemt. Vil du gemme dem, før det lukkes?`);
+    if(a==='cancel')return;if(a==='yes'&&!(await save(false)))return}
+  meta.open=false;setMeta(meta);
+  ['fd','ss'].forEach(t=>$('f-'+t).src='about:blank');
+  drawStart();
+};
+document.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',()=>b.closest('.dlg').hidden=true));
+
+/* ---------- tastatur (også når fokus er inde i en fane) ---------- */
+function onKey(e){
+  const k=e.key.toLowerCase();
+  if(e.key==='Escape'){hideWarnTip();document.querySelectorAll('.dlg').forEach(d=>{if(!d.hidden)d.querySelector('[data-x]')?.click()})}
+  if($('proj').hidden)return false;
+  if(e.ctrlKey&&k==='s'){e.preventDefault();save(e.shiftKey);return true}
+  if(e.ctrlKey&&e.key==='Tab'){e.preventDefault();selectTab(tab==='fd'?'ss':'fd');return true}
+  if(e.ctrlKey&&(k==='z'||k==='y')&&e.target===document.body){e.preventDefault();
+    try{const w=$('f-'+tab).contentWindow;(k==='y'||e.shiftKey?w.redo:w.undo)()}catch(err){}return true}
+  return false;
+}
+document.addEventListener('keydown',onKey);
+window.plcShellKey=onKey;
+
+put('plc-ui-fold',null);   // indikator-panelet findes ikke længere
+
+/* ---------- version og opdatering ---------- */
+let upd=null,updAsked=false;
+function showUpd(r){upd=r;$('updHead').textContent='Der er en ny version af PLC Værktøjer klar.';
+  $('updCur').textContent=r.version;$('updNew').textContent=r.latest+(r.date?'  ('+r.date+')':'');
+  const n=Array.isArray(r.notes)?r.notes:[];$('updNotesWrap').hidden=!n.length;$('updNotes').innerHTML=n.map(x=>'<li>'+esc(x)+'</li>').join('');
+  $('updErr').textContent='';$('updGo').disabled=false;$('updGo').innerHTML='<b>Opdatér nu</b>';$('dUpd').hidden=false}
+// Go svarer i baggrunden (net-opslag må ikke fryse vinduet): __plcUpdResult / __plcApplyResult
+function goCall(fn,cb,ms){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('intet svar')),ms);
+  window[cb]=v=>{clearTimeout(t);res(v)};Promise.resolve(window[fn]()).then(v=>{if(v){clearTimeout(t);res(v)}},e=>{clearTimeout(t);rej(e)})})}
+let checking=false;
+async function checkUpd(manual){
+  if(!window.plcCheckUpdate){if(manual)toast('Opdatering virker kun i programmet');return}
+  if(checking)return;checking=true;if(manual)toast('Søger efter opdatering …');
+  let r;try{r=JSON.parse(await goCall('plcCheckUpdate','__plcUpdResult',30000))}catch(e){checking=false;if(manual)toast('Kunne ikke søge efter opdatering');return}
+  checking=false;$('verNo').textContent=r.version;
+  if(r.available){if(manual||!$('start').hidden)showUpd(r);return}
+  if(!manual)return;
+  if(r.god){toast('Det her er din egen hovedversion – den opdateres ikke herfra');return}
+  if(r.fromSource){toast('Programmet kører direkte fra gruppemappen – OneDrive holder det opdateret');return}
+  if(r.found){toast('Du har den nyeste version ('+r.version+')');return}
+  toast('Kunne ikke nå GitHub – tjek internetforbindelsen og prøv igen');
+}
+$('verCheck').onclick=()=>checkUpd(true);
+$('updGo').onclick=async()=>{
+  $('updGo').disabled=true;$('updGo').textContent='Opdaterer…';$('updErr').textContent='';
+  try{const m=await goCall('plcApplyUpdate','__plcApplyResult',240000);if(m)throw new Error(m);
+    $('updHead').textContent='Den nye version starter nu …';$('updBtns').hidden=true}
+  catch(e){$('updErr').textContent='Opdateringen lykkedes ikke: '+(e.message||e)+'. Din nuværende version virker stadig.';$('updGo').disabled=false;$('updGo').innerHTML='<b>Prøv igen</b>'}
+};
+
+/* ---------- start ---------- */
+if(meta&&meta.open&&!dirty()){meta.open=false;setMeta(meta)}  // et gemt projekt åbnes ikke automatisk
+drawStart();
+/* ---------- åbn .plc fra Stifinder (dobbeltklik) ---------- */
+async function openRequested(p){
+  if(!p)return;
+  if(!$('proj').hidden&&dirty()){
+    const a=await ask(`Projektet <b>${esc(meta.name)}</b> har ændringer, der ikke er gemt. Vil du gemme dem, før <b>${esc(String(p).split(/[\\/]/).pop())}</b> åbnes?`);
+    if(a==='cancel')return;if(a==='yes'&&!(await save(false)))return}
+  openPath(p);
+}
+window.plcOpenRequest=p=>{document.querySelectorAll('.dlg').forEach(d=>{if(d.id!=='dAsk')d.hidden=true});openRequested(p)};
+const startFile=window.__plcOpenAtStart;
+if(startFile){
+  if(meta&&meta.open&&dirty())toast('Der er ikke-gemt arbejde fra sidst. Gem eller kassér det, og åbn så filen igen.');
+  else{updAsked=true;openPath(startFile)}
+}
+setTimeout(()=>{if(!updAsked){updAsked=true;checkUpd(false)}},600);   // tjek for opdatering ved start
+</script>
+</body>
+</html>

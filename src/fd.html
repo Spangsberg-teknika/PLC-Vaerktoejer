@@ -1,0 +1,439 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PLC Funktionsdiagram</title>
+<style>:root{--bg:#b9bfb9;--panel:#e2e5df;--fg:#1a1f1b;--muted:#4c544e;--line:#98a099;--accent:#2f7d3b;--accent-soft:#d9ead6;--out:#2f9e44;--out-soft:#dff2e1;--tran:#c62828;--tran-soft:#f8e1e1;--field:#f6f7f3;--in:#1f3fd1;--plate:#1c211d;--frame:#8c938d;color-scheme:light;--f-display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;--f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;}[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0}html,body{height:100%}body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.45}.app{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;min-height:100%;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}@media (max-width:860px){.app{grid-template-columns:1fr}}aside{display:flex;flex-direction:column;gap:12px;min-width:0}.brand{display:flex;align-items:baseline;gap:10px;padding:4px 2px 2px}.brand h1{font-family:var(--f-display);font-size:24px;font-weight:700;margin:0;letter-spacing:-.01em;text-wrap:balance}.brand span{font-family:var(--f-mono);font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}.card h2{font-family:var(--f-display);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin:0;display:flex;align-items:center;gap:8px}.card h2 .count{font-family:var(--f-mono);font-weight:400;color:var(--muted);letter-spacing:0}.card h2 .sw{width:10px;height:10px;border-radius:2px;flex:none}.hint{color:var(--muted);font-size:12px;margin:0}.field{display:flex;flex-direction:column;gap:3px}.field label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}input[type=text],input[type=number],textarea{font:inherit;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:5px;padding:5px 8px;width:100%;min-width:0}input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.row2{display:grid;grid-template-columns:1fr 110px;gap:8px}.tags{display:flex;flex-direction:column;gap:4px;max-height:280px;overflow:auto}.tag{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:2px;align-items:center}.tag input{font-family:var(--f-mono);font-size:13px;padding:4px 7px}.ib{background:none;border:1px solid transparent;color:var(--muted);border-radius:4px;width:26px;height:26px;cursor:pointer;font-size:14px;line-height:1;display:grid;place-items:center}.ib:hover{background:var(--field);color:var(--fg);border-color:var(--line)}.ib.del:hover{color:var(--tran)}.btns{display:flex;flex-wrap:wrap;gap:6px}button.b{font:inherit;font-size:13px;font-weight:500;border-radius:5px;padding:6px 11px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg)}button.b:hover{border-color:var(--muted)}button.b.pri{background:var(--accent);border-color:var(--accent);color:#fff}.paste{display:flex;flex-direction:column;gap:6px}.paste textarea{font-family:var(--f-mono);font-size:12px;min-height:90px;resize:vertical}.seq{display:flex;flex-direction:column;gap:6px}.seq .st,.seq .tr{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:6px;align-items:center}.seq .tr{grid-template-columns:80px minmax(0,1fr) 54px auto;padding-left:10px;border-left:2px dashed var(--tran)}.seq .k{font-family:var(--f-mono);font-size:12px;font-weight:600}.seq .st .k{color:var(--out)}.seq .tr .k{color:var(--tran)}.seq input{font-size:13px;padding:4px 7px}.seq input.kno{font-family:var(--f-mono);font-size:12px;font-weight:600;padding:4px 4px;width:100%}.seq input.st-k,.seq input.st-k::placeholder{color:var(--out)}.seq input.tr-k,.seq input.tr-k::placeholder{color:var(--tran)}.seq input.kno::placeholder{opacity:.9}textarea.ml{font:inherit;font-size:13px;line-height:1.35;padding:4px 7px;resize:none;overflow:hidden;min-height:29px;width:100%;min-width:0;display:block}main{min-width:0;display:flex;flex-direction:column;gap:10px}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}.toolbar .sp{flex:1}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}.legend b{font-weight:600;color:var(--fg)}.sheet{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}.sheet svg{display:block;user-select:none;-webkit-user-select:none;touch-action:none;border-radius:3px;box-shadow:0 1px 3px rgba(15,25,40,.12)}.hit{fill:transparent;cursor:crosshair}.hit:hover{fill:rgba(35,64,217,.10)}.hit.o:hover{fill:rgba(16,154,62,.12)}.bhit{fill:transparent;cursor:pointer}.bhit:hover{fill:rgba(209,42,42,.10)}.modal{position:fixed;inset:0;background:rgba(10,15,25,.55);display:grid;place-items:center;z-index:20;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}.modal .box{background:var(--panel);color:var(--fg);border-radius:10px;border:1px solid var(--line);max-width:min(1100px,100%);max-height:100%;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}.modal h3{font-family:var(--f-display);margin:0;font-size:18px}.modal img{max-width:100%;border:1px solid var(--line);background:#fff}.modal textarea{font-family:var(--f-mono);font-size:12px;min-height:240px}.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;z-index:30}@media (prefers-reduced-motion: no-preference){.toast{animation:up .18s ease-out}@keyframes up{from{opacity:0;transform:translate(-50%,6px)}}}.brand{background:var(--plate);border:2px solid #0b0e0c;border-radius:5px;padding:10px 12px;align-items:center;gap:12px}.brand .pl{font-family:var(--f-display);font-weight:700;font-size:21px;letter-spacing:.14em;color:#f2f3ee;line-height:1.1}.brand .pl b{color:#5fd36f}.brand .sub{font-family:var(--f-mono);font-size:11px;color:#a9b3ab;letter-spacing:.08em;text-transform:uppercase}.card,.toolbar,.sheet{border:2px solid var(--frame);border-radius:6px;box-shadow:inset 0 1px 0 #fff,0 2px 0 rgba(0,0,0,.12);position:relative}.card{padding:16px 14px 12px}.card::before,.card::after{content:"";position:absolute;top:6px;width:8px;height:8px;border-radius:50%;background:#b3b9b3 linear-gradient(135deg,transparent 45%,#5d655f 45% 58%,transparent 58%);border:1px solid #6b736c}.card::before{left:6px}.card::after{right:6px}.card h2{align-self:flex-start;background:var(--plate);color:#f1f2ec;padding:4px 10px;border-radius:2px;font-size:12px;letter-spacing:.12em;margin-left:10px}.card h2 .count{color:#8fdc9b}input[type=text],input[type=number],textarea{border:1px solid #98a099;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}button.b{background:linear-gradient(#f5f6f2,#d8dcd5);border:1px solid #737a74;border-radius:4px;box-shadow:0 1px 0 rgba(0,0,0,.2)}button.b:hover{border-color:#3d453f}button.b:active{transform:translateY(1px);box-shadow:none}button.b.pri{background:linear-gradient(#3c9a4a,#2a7136);border-color:#174a20;color:#fff}.toolbar{background:#d3d7d1 repeating-linear-gradient(90deg,transparent 0 26px,rgba(0,0,0,.07) 26px 30px)}.leds{display:flex;gap:12px;font-family:var(--f-mono);font-size:11px;font-weight:600;background:var(--plate);padding:5px 10px;border-radius:3px}.led{display:inline-flex;align-items:center;gap:5px;color:#d9ddd8}.led i{width:9px;height:9px;border-radius:50%;border:1px solid #0b0e0c;background:#3ccf5a;box-shadow:0 0 6px #3ccf5a}.led.y i{background:#f2c230;box-shadow:0 0 6px #f2c230}@media (prefers-reduced-motion:no-preference){.led.run i{animation:bl 1.2s steps(1) infinite}@keyframes bl{50%{background:#1e5a29;box-shadow:none}}}.sheet{background:#9aa19b;padding:16px}.sheet svg{box-shadow:0 0 0 1px #5f6761,0 3px 8px rgba(0,0,0,.25)}</style>
+
+<div class="app">
+<aside>
+<div class="brand"><svg viewBox="0 0 40 40" width="40" height="40"><rect x="4" y="3" width="32" height="34" rx="3" fill="#d6d9d4" stroke="#0b0e0c"/><rect x="9" y="7" width="22" height="9" rx="1" fill="#2f7d3b"/><circle cx="12" cy="22" r="2.2" fill="#3ccf5a"/><circle cx="18" cy="22" r="2.2" fill="#f2c230"/><circle cx="24" cy="22" r="2.2" fill="#e04b3c"/><path d="M9 28h22M9 32h22" stroke="#6f7771" stroke-width="2"/></svg><div><h1 class="pl">PLC <b>TEKNIKA</b></h1><div class="sub">Funktionsdiagram · sekvens</div></div></div>
+
+<section class="card">
+<h2>Diagram</h2>
+<div class="row2">
+<div class="field"><label for="title">Titel (valgfri)</label><input id="title" type="text" placeholder="fx Tankstyring"></div>
+<div class="field"><label for="cols">Tidsfelter</label><input id="cols" type="number" min="4" max="200"></div>
+</div>
+</section>
+
+<section class="card">
+<h2><span class="sw" style="background:var(--in)"></span>Input <span class="count" id="inCount"></span></h2>
+<div class="tags" id="inList"></div>
+<div class="btns">
+<button class="b" id="addIn">+ Tilføj input</button>
+<button class="b" data-paste="in">Indsæt liste…</button>
+</div>
+<div class="paste" id="pasteIn" hidden>
+<textarea id="pasteInTxt" placeholder="Ét tag pr. linje – kopier direkte fra Controller Tags.&#10;Første kolonne bruges som navn."></textarea>
+<div class="btns"><button class="b pri" data-doPaste="in">Tilføj tags</button><button class="b" data-paste="in">Annullér</button></div>
+</div>
+</section>
+
+<section class="card">
+<h2><span class="sw" style="background:var(--out)"></span>Output <span class="count" id="outCount"></span></h2>
+<div class="tags" id="outList"></div>
+<div class="btns">
+<button class="b" id="addOut">+ Tilføj output</button>
+<button class="b" data-paste="out">Indsæt liste…</button>
+</div>
+<div class="paste" id="pasteOut" hidden>
+<textarea id="pasteOutTxt" placeholder="Ét tag pr. linje – kopier direkte fra Controller Tags.&#10;Første kolonne bruges som navn."></textarea>
+<div class="btns"><button class="b pri" data-doPaste="out">Tilføj tags</button><button class="b" data-paste="out">Annullér</button></div>
+</div>
+</section>
+
+<section class="card">
+<h2><span class="sw" style="background:var(--tran)"></span>Steps &amp; transitioner</h2>
+<p class="hint">Klik i det øverste felt af diagrammet for at sætte en transition. Feltet til højre er tidsfeltet.</p>
+<p class="hint">Har du glemt et step? Tryk + ud for et step (eller højreklik i diagrammet) for at indsætte et nyt step efter det. Alt bagefter rykker til højre, og signalerne følger med.</p>
+<div class="seq" id="seq"></div>
+</section>
+</aside>
+
+<main>
+<div class="toolbar">
+<button class="b pri" id="dlNow">Gem PNG…</button>
+<button class="b" id="export">Vis billede</button>
+<button class="b" id="undo" title="Ctrl+Z">↶ Fortryd</button>
+<button class="b" id="redo" title="Ctrl+Y">↷ Gentag</button>
+<button class="b" id="clearSig">Ryd signaler</button>
+<label class="gridchk" title="Vis eller skjul ternet papir – gælder også billedet"><input type="checkbox" id="gridChk" checked> Vis gitter</label>
+<button class="b" id="project">Gem / åbn projekt</button>
+<span class="sp"></span><div class="leds"><span class="led"><i></i>PWR</span><span class="led run"><i></i>RUN</span><span class="led y"><i></i>I/O</span></div>
+<div class="legend"><span><b>Klik</b> tænd/sluk felt</span><span><b>Træk</b> mal flere felter</span></div>
+</div>
+<div class="sheet" id="sheet"></div>
+</main>
+</div>
+
+<div class="modal" id="mImg" hidden>
+<div class="box">
+<h3>Diagram som billede</h3>
+<p class="hint" id="imgHint">Kopiér billedet og sæt det ind i Word (Home &gt; Paste), eller gem det som PNG.</p>
+<img id="pngImg" alt="Eksporteret funktionsdiagram">
+<div class="btns"><button class="b pri" id="copyImg">Kopiér billede</button><button class="b" id="dlImg">Gem PNG…</button><button class="b" data-close>Luk</button></div>
+</div>
+</div>
+
+<div class="modal" id="mProj" hidden>
+<div class="box" style="width:min(640px,100%)">
+<h3>Gem / åbn projekt</h3>
+<p class="hint">Diagrammet gemmes automatisk i denne browser. Vil du gemme det et andet sted, så kopiér teksten herunder ind i en fil. Indsæt en tidligere kopi og tryk <b>Åbn</b> for at hente den tilbage.</p>
+<textarea id="projTxt" spellcheck="false"></textarea>
+<div class="btns"><button class="b pri" id="projCopy">Kopiér</button><button class="b" id="projDl">Gem som fil…</button><button class="b" id="projOpen">Åbn fil…</button><button class="b" id="projLoad">Åbn fra tekst</button><button class="b" id="projNew">Nyt tomt diagram</button><button class="b" data-close>Luk</button></div>
+</div>
+</div>
+
+<script>
+const KEY="plc-funktionsdiagram-v1",C={paper:"#ffffff",grid:"#e2e6ec",gridMajor:"#cfd5de",ink:"#111111",inBar:"#0000ff",outBar:"#00cc00",tran:"#d42020",step:"#13b43c",font:"Arial, Helvetica, sans-serif"},G={LW:120,CW:26,RH:52,PAD:20};function blank(t){return Array(t).fill(!1)}function fill(t,e){const n=blank(t);return e.forEach(([t,e])=>{for(let a=t;a<=e;a++)n[a]=!0}),n}function example(){return{title:"",cols:34,step0:"Standby",inputs:[["S1",[[2,2]]],["S2",[[20,20]]],["S3",[[8,8]]],["LS1",[[0,9],[22,33]]],["LS2",[[6,25]]],["LS3",[[3,29]]]].map(([t,e])=>({name:t,cells:fill(34,e)})),outputs:[["V1",[[2,7]]],["V2",[[20,29]]],["K1",[[8,19]]]].map(([t,e])=>({name:t,cells:fill(34,e)})),trans:[{b:2,cond:"S1 = 1",step:"Fyldning"},{b:8,cond:"S3 = 1",step:"Opvarmning"},{b:20,cond:"S2 = 1",step:""}]}}let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(t){}function clean(){return{title:"",cols:30,step0:"",inputs:[],outputs:[],trans:[]}}function valid(t){return t&&Array.isArray(t.inputs)&&Array.isArray(t.outputs)&&Array.isArray(t.trans)&&t.cols>0}function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(t){}}valid(S)&&JSON.stringify(S)!==JSON.stringify(example())||(S=clean());const hist=[],redoStack=[];let lastSnapPushed=!1,lastRestored=null;function snap(){const t=JSON.stringify(S);lastSnapPushed=hist[hist.length-1]!==t,lastSnapPushed&&(hist.push(t),hist.length>200&&hist.shift())}function unsnap(){lastSnapPushed&&(hist.pop(),lastSnapPushed=!1)}function undo(){const t=JSON.stringify(S);let e=null;for(;hist.length;){const n=hist.pop();if(n!==t){e=n;break}}null!==e?(redoStack.push(t),S=JSON.parse(e),lastRestored=e,renderAll(),toast("Fortrudt")):toast("Intet at fortryde")}function redo(){if(!redoStack.length||JSON.stringify(S)!==lastRestored)return redoStack.length=0,void toast("Intet at gentage");hist.push(JSON.stringify(S));const t=redoStack.pop();S=JSON.parse(t),lastRestored=t,renderAll(),toast("Gentaget")}window.undo=undo,window.redo=redo;const esc=t=>String(t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').replace(/[&<>"]/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[t])),$=t=>document.getElementById(t);function lbl(k,c,a){c=String(c==null?"":c).trim();return c?(/^\d+$/.test(c)?k+c:c):k+a}function layout(){const t=Math.max(0,...[...S.inputs,...S.outputs].map(t=>(t.name||"").length));G.LW=Math.max(150,Math.ceil(9.6*t)+60);const nl=t=>String(t||"").split("\n").length,tl=Math.max(1,...S.trans.filter(t=>t.b>0&&t.b<S.cols).map(t=>nl(t.cond))),sl=Math.max(1,nl(S.step0),...S.trans.filter(t=>t.b>0&&t.b<S.cols).map(t=>nl(t.step))),e=G.PAD+(S.title?36:0),n=e,a=e+27+17*tl,s=a+35+17*sl,i=s+30,o=i+S.inputs.length*G.RH+34,l=o+30;return{tl:tl,sl:sl,top:e,transY:n,stepY:a,secIn:s,inTop:i,secOut:o,outTop:l,H:l+S.outputs.length*G.RH+G.PAD,W:G.LW+S.cols*G.CW+G.PAD+10}}function runs(t){const e=[];let n=-1;return t.forEach((t,a)=>{t&&n<0&&(n=a),!t&&n>=0&&(e.push([n,a-1]),n=-1)}),n>=0&&e.push([n,t.length-1]),e}function svgString(t){const e=layout(),{LW:n,CW:a,RH:s}=G,i=n,o=n+S.cols*a;let l=`<svg xmlns="http://www.w3.org/2000/svg" width="${e.W}" height="${e.H}" viewBox="0 0 ${e.W} ${e.H}" font-family="${C.font}">`;l+=`<rect width="${e.W}" height="${e.H}" fill="${C.paper}"/>`;if(!S.noGrid){for(let t=i%a;t<=e.W;t+=a/2){const n=Math.abs((t-i)/a-Math.round((t-i)/a))<.01;l+=`<line x1="${t}" y1="0" x2="${t}" y2="${e.H}" stroke="${n?C.gridMajor:C.grid}" stroke-width="${n?1:.6}"/>`}for(let t=e.inTop%(s/2);t<=e.H;t+=s/2)l+=`<line x1="0" y1="${t}" x2="${e.W}" y2="${t}" stroke="${C.grid}" stroke-width=".6"/>`}l+=`<rect width="${i-6}" height="${e.H}" fill="${C.paper}"/>`,S.title&&(l+=`<text x="${G.PAD}" y="${G.PAD+20}" font-size="20" font-weight="bold" fill="${C.ink}">${esc(S.title)}</text>`),l+=`<text x="${G.PAD-6}" y="${e.secIn+20}" font-size="20" font-weight="bold" fill="${C.ink}">Input</text>`,l+=`<text x="${G.PAD-6}" y="${e.secOut+20}" font-size="20" font-weight="bold" fill="${C.ink}">Output</text>`;const r=(t,e,n,r)=>{t.forEach((t,r)=>{const c=e+r*s+s-10;l+=`<text x="${G.PAD+18}" y="${c-6}" font-size="15" font-weight="bold" fill="${C.ink}">${esc(t.name||"—")}</text>`,runs(t.cells.slice(0,S.cols)).forEach(([t,e])=>{l+=`<rect x="${i+t*a}" y="${c-26}" width="${(e-t+1)*a}" height="26" fill="${n}" stroke="${C.ink}" stroke-width="1.2"/>`}),l+=`<line x1="${i}" y1="${c}" x2="${o}" y2="${c}" stroke="${C.ink}" stroke-width="2.6"/>`})};r(S.inputs,e.inTop,C.inBar),r(S.outputs,e.outTop,C.outBar);const c=S.trans.filter(t=>t.b>0&&t.b<S.cols).sort((t,e)=>t.b-e.b);c.forEach((t,n)=>{const s=i+t.b*a;l+=`<line x1="${s}" y1="${e.transY+17+17*e.tl}" x2="${s}" y2="${e.H-G.PAD+6}" stroke="${C.tran}" stroke-width="1.3" stroke-dasharray="7 5"/>`,l+=`<text x="${s}" y="${e.transY+12}" text-anchor="middle" font-size="14" font-style="italic" fill="${C.tran}">${esc(lbl("Tran",t.tno,n+1))}:</text>`,t.cond&&String(t.cond).split("\n").forEach((x,k)=>{l+=`<text x="${s}" y="${e.transY+29+17*k}" text-anchor="middle" font-size="14" font-style="italic" fill="${C.tran}">${esc(x)}</text>`})});const d=[0,...c.map(t=>t.b),S.cols],p=[S.step0,...c.map(t=>t.step)],q=[S.step0no,...c.map(t=>t.sno)];for(let t=0;t<d.length-1;t++){const n=i+(d[t]+d[t+1])/2*a;l+=`<text x="${n}" y="${e.stepY+12}" text-anchor="middle" font-size="14" font-style="italic" fill="${C.step}">${esc(lbl("Step",q[t],t))}:</text>`,p[t]&&String(p[t]).split("\n").forEach((x,k)=>{l+=`<text x="${n}" y="${e.stepY+29+17*k}" text-anchor="middle" font-size="14" font-style="italic" fill="${C.step}">${esc(x)}</text>`})}if(!t){for(let t=0;t<=S.cols;t++)l+=`<rect class="bhit" data-b="${t}" x="${i+t*a-a/2}" y="${e.transY-4}" width="${a}" height="${e.secIn-e.transY}"><title>Sæt/fjern transition her</title></rect>`;const t=(t,e,n)=>t.forEach((t,o)=>{for(let t=0;t<S.cols;t++)l+=`<rect class="hit ${n}" data-k="${n}" data-r="${o}" data-c="${t}" x="${i+t*a}" y="${e+o*s+4}" width="${a}" height="${s-8}"/>`});t(S.inputs,e.inTop,"i"),t(S.outputs,e.outTop,"o")}return l+"</svg>"}function drawDiagram(){$("sheet").innerHTML=svgString(!1),save()}let paint=null;const listOf=t=>"i"===t?S.inputs:S.outputs;function applyAt(t){if(!t||!t.classList||!t.classList.contains("hit"))return;const e=t.dataset.k,n=+t.dataset.r,a=+t.dataset.c;if(e!==paint.k||n!==paint.r)return;const s=listOf(e)[n].cells;let i=!1;const o=Math.min(paint.c,a),l=Math.max(paint.c,a);for(let t=o;t<=l;t++)s[t]!==paint.v&&(s[t]=paint.v,i=!0);paint.c=a,i&&drawDiagram()}function tagList(t){const e=listOf(t),n=$("i"===t?"inList":"outList");$("i"===t?"inCount":"outCount").textContent=e.length,n.innerHTML=e.map((e,n)=>`<div class="tag">\n<input type="text" id="${t}name${n}" value="${esc(e.name)}" data-k="${t}" data-i="${n}" aria-label="Navn">\n<button class="ib" data-mv="-1" data-k="${t}" data-i="${n}" title="Flyt op">↑</button>\n<button class="ib" data-mv="1" data-k="${t}" data-i="${n}" title="Flyt ned">↓</button>\n<button class="ib del" data-del data-k="${t}" data-i="${n}" title="Slet">×</button></div>`).join("")||'<p class="hint">Ingen endnu.</p>'}function seqList(){const t=S.trans.filter(t=>t.b>0&&t.b<S.cols).sort((t,e)=>t.b-e.b);let e=`<div class="st"><input class="kno st-k" type="text" id="sn0" data-sn0 value="${esc(S.step0no||"")}" placeholder="Step0" title="Eget nummer/navn – tomt = automatisk"><textarea class="ml" rows="1" id="step0" data-s0 placeholder="Navn, fx Standby" title="Enter = ny linje">${esc(S.step0||"")}</textarea><span></span></div>`;t.forEach((t,n)=>{const a=S.trans.indexOf(t);e+=`<div class="tr"><input class="kno tr-k" type="text" id="tn${a}" data-tn="${a}" value="${esc(t.tno||"")}" placeholder="Tran${n+1}" title="Eget nummer/navn – tomt = automatisk"><textarea class="ml" rows="1" id="tc${a}" data-tc="${a}" placeholder="Betingelse, fx S1 = 1" title="Enter = ny linje">${esc(t.cond)}</textarea><input type="number" id="tb${a}" min="1" max="${S.cols-1}" value="${t.b}" data-tb="${a}" title="Tidsfelt"><button class="ib del" data-tdel="${a}" title="Slet transition">×</button></div>`,e+=`<div class="st"><input class="kno st-k" type="text" id="sn${a}" data-sn="${a}" value="${esc(t.sno||"")}" placeholder="Step${n+1}" title="Eget nummer/navn – tomt = automatisk"><textarea class="ml" rows="1" id="ts${a}" data-ts="${a}" placeholder="Navn" title="Enter = ny linje">${esc(t.step)}</textarea><span></span></div>`}),$("seq").innerHTML=e,growAll()}function renderAll(){$("title").value=S.title||"",$("cols").value=S.cols,tagList("i"),tagList("o"),seqList(),drawDiagram()}function addTag(t,e){listOf(t).push({name:e,cells:blank(S.cols)})}$("sheet").addEventListener("pointerdown",t=>{const e=t.target.closest(".hit"),n=t.target.closest(".bhit");if(n){snap();const t=+n.dataset.b,e=S.trans.findIndex(e=>e.b===t);if(e>=0)S.trans.splice(e,1);else{if(0===t||t===S.cols)return toast("En transition skal ligge inde i diagrammet"),void unsnap();S.trans.push({b:t,cond:"",step:""})}return void renderAll()}if(!e)return;t.preventDefault(),snap();const a=e.dataset.k,s=+e.dataset.r,i=+e.dataset.c;paint={k:a,r:s,c:i,v:!listOf(a)[s].cells[i]},listOf(a)[s].cells[i]=paint.v,drawDiagram()}),window.addEventListener("pointermove",t=>{paint&&applyAt(document.elementFromPoint(t.clientX,t.clientY))}),window.addEventListener("pointerup",()=>{paint=null}),window.addEventListener("pointercancel",()=>{paint=null}),document.addEventListener("focusin",t=>{t.target.matches("aside input,aside textarea.ml")&&snap()}),document.addEventListener("input",t=>{const e=t.target,n=e.dataset;if("title"===e.id)S.title=e.value;else if(n.k&&void 0!==n.i&&"text"===e.type)listOf(n.k)[+n.i].name=e.value;else if("s0"in n)S.step0=e.value;else if(void 0!==n.tc)S.trans[+n.tc].cond=e.value;else if(void 0!==n.ts)S.trans[+n.ts].step=e.value;else{if(void 0===n.tb)return;{const t=parseInt(e.value);if(!(t>0&&t<S.cols)||S.trans.some((e,a)=>a!=n.tb&&e.b===t))return;S.trans[+n.tb].b=t}}drawDiagram()}),document.addEventListener("change",t=>{const e=t.target;if("cols"===e.id){const t=Math.max(4,Math.min(200,parseInt(e.value)||S.cols));snap(),[...S.inputs,...S.outputs].forEach(e=>{for(;e.cells.length<t;)e.cells.push(!1)}),S.cols=t,renderAll()}else void 0!==e.dataset.tb&&renderAll()}),document.addEventListener("keydown",t=>{if((t.ctrlKey||t.metaKey)&&!t.altKey&&("z"===t.key.toLowerCase()||"y"===t.key.toLowerCase())&&!t.target.matches("textarea:not(.ml)"))return t.preventDefault(),t.target.matches("input,textarea")&&t.target.blur(),void("y"===t.key.toLowerCase()||t.shiftKey?redo():undo());if("Enter"===t.key&&t.target.matches(".tag input")){const e=t.target.dataset.k,n=+t.target.dataset.i;n===listOf(e).length-1&&(snap(),addTag(e,""),tagList(e),drawDiagram());const a=$(e+"name"+(n+1));a&&a.focus()}"Escape"===t.key&&document.querySelectorAll(".modal").forEach(t=>t.hidden=!0)}),document.addEventListener("click",t=>{const e=t.target.closest("button");if(!e)return;const n=e.dataset;if(n.mv){snap();const t=listOf(n.k),e=+n.i,a=e+ +n.mv;if(a<0||a>=t.length)return void unsnap();[t[e],t[a]]=[t[a],t[e]],tagList(n.k),drawDiagram()}else if("del"in n)snap(),listOf(n.k).splice(+n.i,1),tagList(n.k),drawDiagram();else if(void 0!==n.tdel)snap(),S.trans.splice(+n.tdel,1),renderAll();else if(n.paste){const t=$("in"===n.paste?"pasteIn":"pasteOut");t.hidden=!t.hidden,t.hidden||t.querySelector("textarea").focus()}else if(n.dopaste){const t="in"===n.dopaste?"i":"o",e=$("in"===n.dopaste?"pasteInTxt":"pasteOutTxt"),a=e.value.split(/\r?\n/).map(t=>t.trim().split(/[\t;,]|\s{2,}/)[0].trim()).filter(Boolean);if(!a.length)return void toast("Ingen tags fundet i teksten");snap(),a.forEach(e=>addTag(t,e)),e.value="",e.closest(".paste").hidden=!0,tagList(t),drawDiagram(),toast(`${a.length} tags tilføjet`)}else"close"in n&&(e.closest(".modal").hidden=!0)}),$("addIn").onclick=()=>{snap(),addTag("i",""),tagList("i"),drawDiagram(),$("iname"+(S.inputs.length-1)).focus()},$("addOut").onclick=()=>{snap(),addTag("o",""),tagList("o"),drawDiagram(),$("oname"+(S.outputs.length-1)).focus()},$("undo").onclick=undo,$("redo").onclick=redo,$("clearSig").onclick=()=>{snap(),[...S.inputs,...S.outputs].forEach(t=>t.cells=blank(S.cols)),drawDiagram(),toast("Signaler ryddet – Fortryd henter dem tilbage")};let pngBlob=null,pngUrl=null;function makePng(t){const e=svgString(!0),n=layout(),a=new Image,s=Math.max(1,Math.min(4,Math.sqrt(9e7/(n.W*n.H)),16e3/Math.max(n.W,n.H)));a.onload=()=>{const e=document.createElement("canvas");e.width=n.W*s,e.height=n.H*s;const i=e.getContext("2d");i.scale(s,s),i.drawImage(a,0,0),e.toBlob(e=>{pngBlob=e,pngUrl&&URL.revokeObjectURL(pngUrl),pngUrl=URL.createObjectURL(e),t(e)},"image/png")},a.onerror=()=>toast("Billedet kunne ikke laves"),a.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(e)}$("export").onclick=()=>makePng(()=>{$("pngImg").src=pngUrl,$("mImg").hidden=!1}),$("dlNow").onclick=()=>makePng(t=>saveFile(fname("png"),t)),$("copyImg").onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({"image/png":pngBlob})]),toast("Billede kopieret – sæt ind med Ctrl+V")}catch(t){toast("Kopiering mislykkedes – brug Gem PNG i stedet")}};let dl=null;try{window.claude?.use&&window.claude.use("downloads").then(t=>{dl=t}).catch(()=>{})}catch(t){}const fname=t=>(S.title||"funktionsdiagram").replace(/[^\w\-æøåÆØÅ ]/g,"").trim()+"."+t;function toB64(t){return new Promise(e=>{const n=t instanceof Blob?t:new Blob([t]),a=new FileReader;a.onload=()=>e(String(a.result).split(",")[1]||""),a.readAsDataURL(n)})}async function saveFile(t,e){if(window.plcSaveFile)try{const n=await window.plcSaveFile(t,await toB64(e));n&&toast("Gemt: "+n)}catch(t){toast("Kunne ikke gemme: "+t)}else{if(dl)try{return await dl.save({filename:t,data:e}),void toast("Gemt")}catch(t){if(t&&"declined"===t.code)return}if(!window.claude){const n=URL.createObjectURL(e instanceof Blob?e:new Blob([e])),a=document.createElement("a");return a.href=n,a.download=t,document.body.appendChild(a),a.click(),a.remove(),void setTimeout(()=>URL.revokeObjectURL(n),4e3)}toast("Download virker ikke her – højreklik på billedet eller brug Kopiér")}}$("dlImg").onclick=()=>saveFile(fname("png"),pngBlob);const saveSvg=()=>saveFile(fname("svg"),new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+svgString(!0)],{type:"image/svg+xml"}));function toast(t){document.querySelectorAll(".toast").forEach(t=>t.remove());const e=document.createElement("div");e.className="toast",e.textContent=t,document.body.appendChild(e),setTimeout(()=>e.remove(),2600)}$("project").onclick=()=>{$("projTxt").value=JSON.stringify(S),$("mProj").hidden=!1},$("projCopy").onclick=async()=>{const t=$("projTxt");try{await navigator.clipboard.writeText(t.value),toast("Kopieret")}catch(e){t.focus(),t.select(),toast("Markeret – tryk Ctrl+C")}},$("projDl").onclick=()=>saveFile(fname("json"),JSON.stringify(S,null,1)),$("projOpen").onclick=async()=>{if(window.plcOpenFile)try{const t=await window.plcOpenFile();if(!t)return;const e=JSON.parse(t);if(!valid(e))throw 0;snap(),S=e,renderAll(),$("mProj").hidden=!0,toast("Projekt åbnet")}catch(t){toast("Filen er ikke et gyldigt projekt")}else toast("Åbn fil virker kun i programmet – brug Åbn fra tekst")},$("projLoad").onclick=()=>{try{const t=JSON.parse($("projTxt").value);if(!valid(t))throw 0;snap(),S=t,renderAll(),$("mProj").hidden=!0,toast("Projekt åbnet")}catch(t){toast("Teksten er ikke et gyldigt projekt")}},$("projNew").onclick=()=>{snap(),S=clean(),renderAll(),$("mProj").hidden=!0,toast("Nyt diagram – Fortryd henter det gamle")},document.querySelectorAll(".modal").forEach(t=>t.addEventListener("click",e=>{e.target===t&&(t.hidden=!0)})),renderAll();
+
+;function grow(t){if(!t.offsetParent)return;t.style.height="auto";t.style.height=t.scrollHeight+2+"px"}function growAll(){document.querySelectorAll("textarea.ml").forEach(grow)}document.addEventListener("input",t=>{t.target.matches("textarea.ml")&&grow(t.target)}),window.addEventListener("resize",growAll),growAll();
+</script>
+
+<div class="modal" id="mImp" hidden>
+<div class="box" style="width:min(760px,100%)">
+<h3>Importér fra styrestrømsskema</h3>
+<p class="hint">Vælg de signaler, der skal tilføjes. Navne, der allerede findes i funktionsdiagrammet, er slået fra.</p>
+<label class="impsplit"><input type="checkbox" id="impSplit" checked> Del navne med " / " i to rækker (fx "RC1+ / RC1-")</label>
+<div class="impcols"><div><div class="imph">Inputs <span id="impInN"></span></div><div class="implist" id="impIn"></div></div>
+<div><div class="imph">Outputs <span id="impOutN"></span></div><div class="implist" id="impOut"></div></div></div>
+<div class="btns"><button class="b" id="impAll">Vælg alle</button><button class="b" id="impNone">Fravælg alle</button><span style="flex:1"></span><button class="b" data-close>Annullér</button><button class="b pri" id="impGo">Importér</button></div>
+</div>
+</div>
+<div class="modal" id="mSync" hidden>
+<div class="box" style="width:min(620px,100%)">
+<h3>Opdatér fra styrestrømsskema</h3>
+<p class="hint" id="syncHint">Sæt flueben ved det, der skal ændres i funktionsdiagrammet. Tidsdiagrammet bevares.</p>
+<div class="synclist" id="syncList"></div>
+<div class="btns"><span style="flex:1"></span><button class="b" data-close>Annullér</button><button class="b pri" id="syncGo">Opdatér</button></div>
+</div>
+</div>
+<style>
+.impsplit{display:flex;gap:6px;align-items:center;font-size:13px}
+.impcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.imph{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.implist{background:#fff;border:1px solid #7f7f7f;box-shadow:inset 1px 1px 0 #9a9a9a;max-height:340px;overflow:auto;padding:4px 0}
+.implist label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 8px;font-size:13px;cursor:pointer}
+.implist label:hover{background:#eef2ff}
+.implist .ch{font-family:Consolas,monospace;font-size:11px;color:#555}
+.implist .dup{color:#a05a00;font-size:11px}
+.implist .none{padding:8px;color:#666;font-size:12px}
+.btn-imp{width:100%}
+.impbar{display:flex;gap:6px;align-items:center}.impbar .btn-imp{flex:1;min-width:0}
+#syncOpen{flex:none;width:38px;font-size:17px;line-height:1;padding:4px 0}
+.synclist{background:#fff;border:1px solid #6f6f6f;max-height:380px;overflow:auto;padding:4px 0}
+.synclist h4{margin:6px 8px 2px;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.synclist label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 10px;font-size:13px;cursor:pointer}
+.synclist label:hover{background:#eef2ff}
+.synclist .ch{font-family:Consolas,monospace;font-size:11px;color:#555}
+.synclist .old{color:#888;text-decoration:line-through}
+.synclist select{font-size:12px;max-width:150px}
+</style>
+<script>
+/* Importér inputs/outputs fra styrestrømsskemaet (samme projekt) */
+(function(){
+  const SSKEY='plc-styrestroem-v2';
+  function readSS(){try{return JSON.parse(localStorage.getItem(SSKEY))}catch(e){return null}}
+  function collect(){
+    const ss=readSS(),out={in:[],out:[]};if(!ss||!Array.isArray(ss.mods))return null;
+    const split=$('impSplit').checked;
+    ss.mods.forEach(m=>{
+      const add=(side,arr,n,pre,start)=>{(arr||[]).slice(0,n).forEach((c,i)=>{if(!c)return;const nm=String(c.name||'').trim();if(!nm)return;
+        const parts=split&&/\s\/\s/.test(nm)?nm.split(/\s+\/\s+/).map(x=>x.trim()).filter(Boolean):[nm];
+        parts.forEach((x,pi)=>out[side].push({name:x,ch:pre+(start+i),part:pi}))})};
+      if(m.kind!=='out')add('in',m.ins,m.inN,m.inPre||'In',+m.inStart||0);
+      if(m.kind!=='in')add('out',m.outs,m.outN,m.outPre||'Out',+m.outStart||0);
+    });
+    return out;
+  }
+  function draw(){
+    const d=collect(),have=new Set([...S.inputs,...S.outputs].map(t=>String(t.name||'').trim().toLowerCase()));
+    if(!d){$('impIn').innerHTML=$('impOut').innerHTML='<div class="none">Intet styrestrømsskema fundet i projektet.</div>';$('impInN').textContent=$('impOutN').textContent='';return}
+    for(const [side,el,cnt] of [['in','impIn','impInN'],['out','impOut','impOutN']]){
+      const l=d[side];$(cnt).textContent='('+l.length+')';
+      $(el).innerHTML=l.length?l.map((x,i)=>{const dup=have.has(x.name.toLowerCase());
+        return `<label><input type="checkbox" data-side="${side}" data-i="${i}" ${dup?'':'checked'}><span>${esc(x.name)}${dup?' <span class="dup">findes allerede</span>':''}</span><span class="ch">${esc(x.ch)}</span></label>`}).join(''):'<div class="none">Ingen navngivne kanaler.</div>';
+    }
+    $('mImp').dataset.cache=JSON.stringify(d);
+  }
+  function open(){draw();$('mImp').hidden=false}
+  (function(){const card=$('addIn')&&$('addIn').closest('.card');if(!card)return;
+    const bar=document.createElement('div');bar.className='impbar';
+    bar.dataset.ii='⟳ opdaterer inputs og outputs med det nuværende styrestrømsskema. Du ser først en liste over ændringerne – nye navne på samme klemme, nye klemmer og klemmer, der er fjernet – og vælger selv, hvad der skal med. Tidsdiagrammet bevares, og Ctrl+Z fortryder.';
+    bar.innerHTML='<button class="b btn-imp" type="button" id="impOpen">⇩ Importér fra styrestrømsskema</button><button class="b" type="button" id="syncOpen" title="Opdatér med nuværende styrestrømsskema" aria-label="Opdatér med nuværende styrestrømsskema">⟳</button>';
+    card.before(bar);$('impOpen').onclick=open;$('syncOpen').onclick=()=>window.__plcSync&&window.__plcSync();})();
+  $('impSplit').onchange=draw;
+  $('impAll').onclick=()=>document.querySelectorAll('#mImp .implist input').forEach(c=>c.checked=true);
+  $('impNone').onclick=()=>document.querySelectorAll('#mImp .implist input').forEach(c=>c.checked=false);
+  $('impGo').onclick=()=>{
+    const d=JSON.parse($('mImp').dataset.cache||'null');if(!d){$('mImp').hidden=true;return}
+    const pick={in:[],out:[]};document.querySelectorAll('#mImp .implist input:checked').forEach(c=>pick[c.dataset.side].push(d[c.dataset.side][+c.dataset.i]));
+    if(!pick.in.length&&!pick.out.length){toast('Intet valgt');return}
+    snap();
+    const put=(k,x)=>{addTag(k,x.name);const l=listOf(k),r=l[l.length-1];r.ch=x.ch;r.part=x.part};   // rækken husker sin klemme (bruges af ⟳)
+    pick.in.forEach(x=>put('i',x));pick.out.forEach(x=>put('o',x));
+    $('mImp').hidden=true;renderAll();toast(`${pick.in.length} inputs og ${pick.out.length} outputs importeret – Fortryd fjerner dem igen`);
+  };
+})();
+</script>
+
+<style>
+.stk{position:relative}
+.stk>.st-h,.stk>.st-l,.stk>.st-c{overflow:hidden;background:#fff}
+.stk>.st-h{position:sticky;top:0;z-index:3}
+.stk>.st-l{position:sticky;left:0;z-index:2}
+.stk>.st-c{position:sticky;top:0;left:0;z-index:4}
+.stk>div>svg{display:block;box-shadow:none!important}
+.sheet.sc-y .st-h,.sheet.sc-y .st-c{box-shadow:0 3px 4px -2px rgba(0,0,0,.35)}
+.sheet.sc-x .st-l,.sheet.sc-x .st-c{box-shadow:3px 0 4px -2px rgba(0,0,0,.35)}
+</style>
+<script>
+/* Faste navne ved scroll: top (Tran/Step) og venstre (signalnavne) bliver liggende. Kun på skærmen – eksport er uændret. */
+(function(){
+  const sheet=$('sheet');
+  const base=drawDiagram;
+  drawDiagram=function(){
+    base();
+    const svg=sheet.querySelector(':scope > svg');if(!svg)return;
+    const L=layout(),W=L.W,H=L.H,HH=Math.round(L.secIn-6),LW=Math.round(G.LW-4);
+    const wrap=document.createElement('div');wrap.className='stk';wrap.style.width=W+'px';wrap.style.height=H+'px';
+    const part=(cls,w,h,mb)=>{const d=document.createElement('div');d.className=cls;d.style.width=w+'px';d.style.height=h+'px';d.style.marginBottom=(-h)+'px';
+      d.setAttribute('aria-hidden','true');const c=svg.cloneNode(true);
+      c.querySelectorAll('.hit').forEach(x=>x.remove());              // celle-felter ligger kun i selve tegningen
+      if(cls==='st-l')c.querySelectorAll('.bhit').forEach(x=>x.remove());
+      d.appendChild(c);return d};
+    wrap.append(part('st-c',LW,HH),part('st-h',W,HH),part('st-l',LW,H));
+    // dæk også rammens indvendige margin, så der ikke titter scrollet indhold frem over/ved siden af
+    const cs=getComputedStyle(sheet),pt=parseFloat(cs.paddingTop)||0,pl=parseFloat(cs.paddingLeft)||0;
+    wrap.querySelectorAll('.st-h,.st-c').forEach(d=>d.style.top=(-pt)+'px');
+    wrap.querySelectorAll('.st-l,.st-c').forEach(d=>d.style.left=(-pl)+'px');
+    svg.replaceWith(wrap);wrap.appendChild(svg);
+  };
+  sheet.addEventListener('scroll',()=>{sheet.classList.toggle('sc-y',sheet.scrollTop>2);sheet.classList.toggle('sc-x',sheet.scrollLeft>2)},{passive:true});
+  drawDiagram();
+})();
+</script>
+
+<div class="modal" id="mAuto" hidden>
+<div class="box" style="width:min(420px,100%)">
+<h3>Auto-opdel tidsfelter</h3>
+<p class="hint" id="autoHint"></p>
+<div class="row2" style="grid-template-columns:1fr 1fr">
+<div class="field"><label for="autoN">Antal steps (inkl. Step0)</label><input id="autoN" type="number" min="2" max="60"></div>
+<div class="field"><label for="autoK">Felter pr. step</label><input id="autoK" type="number" min="2" max="20" value="5"></div>
+</div>
+<p id="autoRes" style="margin:0;font-size:13px"></p>
+<p id="autoErr" style="margin:0;font-size:12px;color:#c00"></p>
+<div class="btns" style="justify-content:flex-end"><button class="b" data-close>Annullér</button><button class="b pri" id="autoGo">Opdel</button></div>
+</div>
+</div>
+<script>
+/* Auto-opdel: alle steps får samme bredde. Signalerne i hvert step strækkes/presses med, så indholdet følger sit step. */
+(function(){
+  const vis=()=>S.trans.filter(t=>t.b>0&&t.b<S.cols).sort((a,b)=>a.b-b.b);
+  const btn=document.createElement('button');btn.type='button';btn.className='b';btn.id='autoBtn';btn.textContent='⇔ Auto-opdel tidsfelter';btn.style.width='100%';
+  $('seq').after(btn);
+  function upd(){const n=+$('autoN').value,k=+$('autoK').value,have=vis().length+1;
+    $('autoRes').innerHTML=(n>=2&&k>=2)?`→ <b>${n-1}</b> transitioner, <b>${n*k}</b> tidsfelter i alt`:'';
+    $('autoErr').textContent=n<have?`Diagrammet har ${have} steps. Vælg mindst ${have}, så ingen transitioner forsvinder.`:(n*k>200?'Højst 200 tidsfelter i alt.':'');
+    $('autoGo').disabled=!!$('autoErr').textContent||!(n>=2&&k>=2)}
+  btn.onclick=()=>{const have=vis().length+1;$('autoN').value=Math.max(have,have>1?have:10);
+    $('autoHint').textContent=have>1?'Stregerne flyttes, så alle steps bliver lige brede. De blå og grønne felter i hvert step følger med.':'Laver de røde streger med lige stor afstand.';
+    upd();$('mAuto').hidden=false;setTimeout(()=>$('autoN').focus(),0)};
+  $('autoN').oninput=upd;$('autoK').oninput=upd;
+  $('autoGo').onclick=()=>{
+    const N=Math.round(+$('autoN').value),K=Math.round(+$('autoK').value),tr=vis(),old=[0,...tr.map(t=>t.b),S.cols];
+    if(N<tr.length+1||N*K>200||N<2||K<2)return;
+    snap();
+    const cols=N*K;
+    const remap=cells=>{const out=[];
+      for(let j=0;j<N;j++)for(let c=0;c<K;c++){
+        let v;if(j<old.length-1){const a=old[j],b=old[j+1],w=b-a;v=!!cells[a+Math.min(w-1,Math.floor(c*w/K))]}
+        else v=!!cells[S.cols-1];   // nye steps til sidst: fortsæt som sidste felt
+        out.push(v)}
+      return out};
+    [...S.inputs,...S.outputs].forEach(r=>{r.cells=remap(r.cells||[])});
+    const dropped=S.trans.length-tr.length;
+    S.trans=tr.map((t,i)=>Object.assign(t,{b:(i+1)*K}));
+    for(let i=tr.length;i<N-1;i++)S.trans.push({b:(i+1)*K,cond:'',step:''});
+    S.cols=cols;$('mAuto').hidden=true;renderAll();
+    toast(`Opdelt i ${N} steps à ${K} felter`+(dropped>0?` (${dropped} skjulte transitioner fjernet)`:'')+' – Fortryd går tilbage');
+  };
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('mAuto').hidden&&e.target.matches('#autoN,#autoK')){e.preventDefault();$('autoGo').click()}});
+})();
+</script>
+
+<script>
+/* Egne numre på steps og transitioner (tomt felt = automatisk nummerering) */
+(function(){
+  document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+    if('sn0' in d)S.step0no=t.value;else if(d.tn!==undefined)S.trans[+d.tn].tno=t.value;else if(d.sn!==undefined)S.trans[+d.sn].sno=t.value;else return;
+    drawDiagram()});
+  const b=document.createElement('button');b.type='button';b.className='b';b.textContent='↺ Reset numre på steps og transitioner';b.style.width='100%';
+  b.onclick=()=>{if(!S.step0no&&!S.trans.some(t=>t.tno||t.sno)){toast('Der er ingen egne numre');return}
+    snap();delete S.step0no;S.trans.forEach(t=>{delete t.tno;delete t.sno});renderAll();toast('Numre nulstillet – Fortryd går tilbage')};
+  const w=document.createElement('div');w.className='iirow';
+  w.dataset.ii='Sletter de numre, du selv har skrevet i de små nummerfelter (Step0, Tran1, Step1 …), så programmet nummererer automatisk igen: Step 0, Tran 1, Step 1 … Teksterne bliver ikke rørt – kun numrene. Ctrl+Z fortryder.';
+  w.appendChild(b);($('autoBtn')||$('seq')).after(w);
+})();
+</script>
+
+<style>
+/* Transition på to linjer: nummer · tidsfelt · ×  –  og betingelsen i fuld bredde nedenunder */
+.seq .tr{grid-template-columns:80px minmax(0,1fr) 54px auto!important;grid-template-areas:"k lab n x" "c c c c";row-gap:4px!important;align-items:center}
+.seq .tr>.kno{grid-area:k}
+.seq .tr>textarea{grid-area:c}
+.seq .tr>input[type=number]{grid-area:n}
+.seq .tr>button{grid-area:x}
+.seq .tr::after{content:"tidsfelt";grid-area:lab;justify-self:end;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.seq{gap:8px!important}
+</style>
+
+<style>
+/* Hver Step + dens Tran er én blok – adskilt af en fin linje med lille 3D-skygge */
+.seq{gap:6px!important}
+.seq .st:not(:first-child){margin-top:6px;padding-top:12px;border-top:1px solid #a9a9a9;box-shadow:inset 0 1px 0 #ffffff}
+</style>
+<script>
+/* Ingen stavekontrol i PLC-felter (tags som StopLatch/Sort.DN er ikke stavefejl) */
+(function(){const off=()=>document.querySelectorAll('aside input[type=text],aside textarea').forEach(e=>e.spellcheck=false);
+  const base=seqList;seqList=function(){base();off()};const bt=tagList;tagList=function(k){bt(k);off()};off();})();
+</script>
+<style>
+.iirow{display:flex;align-items:center;gap:2px}.iirow>.b{flex:1;min-width:0}
+.gridchk{display:inline-flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;user-select:none;margin-left:6px}
+.gridchk input{margin:0;width:15px;height:15px;cursor:pointer}
+</style>
+<script>
+/* Vis / skjul gitteret (ternet papir) – gemmes i diagrammet, så billedet følger med */
+(function(){const c=$('gridChk');
+  c.onchange=()=>{snap();if(c.checked)delete S.noGrid;else S.noGrid=true;drawDiagram()};
+  const base=renderAll;renderAll=function(){base();c.checked=!S.noGrid};c.checked=!S.noGrid;})();
+</script>
+<script>
+/* ⟳ Opdatér inputs/outputs med det nuværende styrestrømsskema */
+(function(){
+  const SSKEY='plc-styrestroem-v2';
+  function ssList(){
+    let ss=null;try{ss=JSON.parse(localStorage.getItem(SSKEY))}catch(e){}
+    if(!ss||!Array.isArray(ss.mods))return null;
+    const split=!$('impSplit')||$('impSplit').checked,out={in:[],out:[]};
+    ss.mods.forEach(m=>{
+      const add=(side,arr,n,pre,start)=>{(arr||[]).slice(0,n).forEach((c,i)=>{if(!c)return;const nm=String(c.name||'').trim();if(!nm)return;
+        const parts=split&&/\s\/\s/.test(nm)?nm.split(/\s+\/\s+/).map(x=>x.trim()).filter(Boolean):[nm];
+        parts.forEach((x,pi)=>out[side].push({name:x,ch:pre+(start+i),part:pi}))})};
+      if(m.kind!=='out')add('in',m.ins,m.inN,m.inPre||'In',+m.inStart||0);
+      if(m.kind!=='in')add('out',m.outs,m.outN,m.outPre||'Out',+m.outStart||0);
+    });
+    return out;
+  }
+  const key=x=>x.ch+'|'+(x.part|0), low=s=>String(s||'').trim().toLowerCase();
+  let plan=null;
+  function build(){
+    const ss=ssList();if(!ss)return null;
+    const res={links:[],ren:[],add:[],del:[]};
+    [['in','inputs','i'],['out','outputs','o']].forEach(([side,lk,k])=>{
+      const rows=S[lk],ents=ss[side],byKey=new Map(ents.map(e=>[key(e),e])),used=new Set(),link=new Map();
+      rows.forEach((r,ri)=>{if(r.ch&&byKey.has(key(r))&&!used.has(key(r))){used.add(key(r));link.set(ri,byKey.get(key(r)))}});
+      rows.forEach((r,ri)=>{if(link.has(ri)||r.ch)return;const e=ents.find(e=>!used.has(key(e))&&low(e.name)===low(r.name));
+        if(e){used.add(key(e));link.set(ri,e);res.links.push({lk,ri,e})}});
+      link.forEach((e,ri)=>{if(rows[ri].name.trim()!==e.name)res.ren.push({lk,ri,e,old:rows[ri].name})});
+      rows.forEach((r,ri)=>{if(r.ch&&!link.has(ri))res.del.push({lk,ri,r})});
+      const free=rows.map((r,ri)=>({r,ri})).filter(x=>!link.has(x.ri)&&!x.r.ch);  // manuelle rækker uden match
+      ents.filter(e=>!used.has(key(e))).forEach(e=>res.add.push({lk,k,e,free}));
+    });
+    return res;
+  }
+  function draw(p){
+    const L=$('syncList'),h=[],lab=lk=>lk==='inputs'?'Input':'Output';
+    if(p.ren.length){h.push('<h4>Nyt navn på samme klemme</h4>');p.ren.forEach((x,i)=>h.push(`<label><input type="checkbox" data-t="ren" data-i="${i}" checked><span><span class="old">${esc(x.old)}</span> → <b>${esc(x.e.name)}</b></span><span class="ch">${esc(x.e.ch)}</span></label>`))}
+    if(p.add.length){h.push('<h4>Nye klemmer</h4>');p.add.forEach((x,i)=>{
+      const sel=x.free.length?` <select data-sel="${i}" title="Brug en eksisterende række (tidsdiagrammet bevares)"><option value="">ny række</option>${x.free.map(f=>`<option value="${f.ri}">erstat ${esc(f.r.name||'(uden navn)')}</option>`).join('')}</select>`:'';
+      h.push(`<label><input type="checkbox" data-t="add" data-i="${i}" checked><span>${lab(x.lk)}: <b>${esc(x.e.name)}</b>${sel}</span><span class="ch">${esc(x.e.ch)}</span></label>`)})}
+    if(p.del.length){h.push('<h4>Klemmer, der ikke findes længere – slet rækken?</h4>');p.del.forEach((x,i)=>h.push(`<label><input type="checkbox" data-t="del" data-i="${i}"><span>${lab(x.lk)}: ${esc(x.r.name)}</span><span class="ch">${esc(x.r.ch)}</span></label>`))}
+    L.innerHTML=h.join('');
+  }
+  window.__plcSync=function(){
+    const p=build();
+    if(!p){toast('Intet styrestrømsskema fundet i projektet');return}
+    if(!p.ren.length&&!p.add.length&&!p.del.length){
+      if(p.links.length){snap();p.links.forEach(x=>{const r=S[x.lk][x.ri];r.ch=x.e.ch;r.part=x.e.part});renderAll()}
+      toast('Alt er opdateret – funktionsdiagrammet passer med styrestrømsskemaet');return}
+    plan=p;draw(p);$('mSync').hidden=false;
+  };
+  $('syncGo').onclick=()=>{
+    const p=plan;if(!p){$('mSync').hidden=true;return}
+    const on=t=>[...document.querySelectorAll(`#syncList input[data-t="${t}"]:checked`)].map(c=>+c.dataset.i);
+    snap();
+    p.links.forEach(x=>{const r=S[x.lk][x.ri];r.ch=x.e.ch;r.part=x.e.part});
+    let n=0;
+    on('ren').forEach(i=>{const x=p.ren[i],r=S[x.lk][x.ri];r.name=x.e.name;r.ch=x.e.ch;r.part=x.e.part;n++});
+    const delRows=on('del').map(i=>p.del[i]);
+    on('add').forEach(i=>{const x=p.add[i],sel=document.querySelector(`#syncList select[data-sel="${i}"]`),ri=sel&&sel.value!==''?+sel.value:null;
+      if(ri!=null&&S[x.lk][ri]&&!S[x.lk][ri].ch){const r=S[x.lk][ri];r.name=x.e.name;r.ch=x.e.ch;r.part=x.e.part}
+      else{addTag(x.k,x.e.name);const l=S[x.lk],r=l[l.length-1];r.ch=x.e.ch;r.part=x.e.part}n++});
+    // slet til sidst (bagfra, så numrene passer)
+    delRows.sort((a,b)=>b.ri-a.ri).forEach(x=>{S[x.lk].splice(x.ri,1);n++});
+    $('mSync').hidden=true;plan=null;renderAll();
+    toast(n?`${n} ændring${n===1?'':'er'} fra styrestrømsskemaet – Fortryd går tilbage`:'Intet valgt – kun koblingen til klemmerne er gemt');
+  };
+})();
+</script>
+<style>
+.seq .addrow{display:flex;margin:-3px 0 -3px -1px;height:20px}
+.seq .addst{width:20px;height:20px;padding:0;border:1px solid transparent;border-radius:2px;background:none;color:#2c8a3c;font:700 15px/1 "Segoe UI",sans-serif;cursor:pointer}
+.seq .addst:hover{border-color:#7f7f7f;background:linear-gradient(#fbfbfb,#d6d6d6)}
+.ctxm{position:fixed;z-index:80;background:#f4f4f4;border:1px solid #4f4f4f;box-shadow:2px 2px 5px rgba(0,0,0,.3);padding:3px 0;font:13px "Segoe UI",Tahoma,sans-serif;min-width:200px}
+.ctxm button{display:block;width:100%;text-align:left;border:0;background:none;padding:5px 14px;font:inherit;cursor:pointer;color:#151515}
+.ctxm button:hover{background:#1736b8;color:#fff}
+</style>
+<script>
+/* Indsæt et step midt i sekvensen – alt bagefter rykker til højre (transitioner + signaler) */
+(function(){
+  const sorted=()=>S.trans.filter(t=>t.b>0&&t.b<S.cols).sort((a,b)=>a.b-b.b);
+  const stepName=k=>{const st=sorted();return k===0?lbl('Step',S.step0no,0):lbl('Step',st[k-1].sno,k)};
+  function insertAfter(k){
+    const st=sorted();if(k<0||k>st.length)return;
+    const start=k===0?0:st[k-1].b,end=k<st.length?st[k].b:S.cols;
+    let W=end-start;
+    if(k===st.length&&k>0)W=st[k-1].b-(k>1?st[k-2].b:0);    // sidste step løber til kanten – brug bredden af stepet før
+    W=Math.max(1,Math.min(20,W||5));
+    if(S.cols+W>200){toast('Diagrammet kan ikke blive længere end 200 tidsfelter');return}
+    snap();
+    const x=end;
+    S.trans.forEach(t=>{if(t.b>=x)t.b+=W});
+    S.trans.push({b:x,cond:'',step:''});
+    [...S.inputs,...S.outputs].forEach(r=>{const c=r.cells;while(c.length<S.cols)c.push(false);
+      const on=!!(c[x-1]&&c[x]);c.splice(x,0,...Array(W).fill(on))});   // et signal, der løber hen over, fortsætter i det nye step
+    S.cols+=W;renderAll();
+    toast(`Nyt step efter ${stepName(k)} – resten er rykket ${W} tidsfelter til højre. Fortryd går tilbage`);
+    setTimeout(()=>{const n=sorted().findIndex(t=>t.b===x);const el=n>=0&&$('tc'+S.trans.indexOf(sorted()[n]));if(el){el.scrollIntoView({block:'nearest'});el.focus()}},0);
+  }
+  window.__plcInsertStep=insertAfter;
+  const base=seqList;seqList=function(){base();
+    // + i nederste venstre hjørne af hvert step-afsnit (under transitionen, over skillelinjen)
+    document.querySelectorAll('#seq .st').forEach((el,k)=>{let end=el;if(el.nextElementSibling&&el.nextElementSibling.classList.contains('tr'))end=el.nextElementSibling;
+      const r=document.createElement('div');r.className='addrow';
+      r.innerHTML=`<button class="addst" type="button" data-addst="${k}" title="Indsæt et nyt step her (efter ${esc(stepName(k))}) – resten rykker til højre" aria-label="Indsæt step efter ${esc(stepName(k))}">+</button>`;
+      end.after(r)})};
+  $('seq').addEventListener('click',e=>{const b=e.target.closest('[data-addst]');if(b)insertAfter(+b.dataset.addst)});
+  // højreklik i diagrammet
+  let menu=null;const close=()=>{if(menu){menu.remove();menu=null}};
+  $('sheet').addEventListener('pointerdown',e=>{if(e.button===2)e.stopImmediatePropagation()},true);   // højreklik må ikke tegne i signalerne
+  $('sheet').addEventListener('contextmenu',e=>{
+    const svg=$('sheet').querySelector('.stk > svg')||$('sheet').querySelector(':scope > svg');if(!svg)return;
+    const r=svg.getBoundingClientRect(),L=layout(),x=(e.clientX-r.left)*(L.W/r.width),col=Math.floor((x-G.LW)/G.CW);
+    if(col<0||col>=S.cols)return;
+    e.preventDefault();close();
+    const k=sorted().filter(t=>t.b<=col).length;
+    menu=document.createElement('div');menu.className='ctxm';
+    menu.innerHTML=`<button data-k="${k}">Indsæt step efter ${esc(stepName(k))}</button>`+(k>0?`<button data-k="${k-1}">Indsæt step før ${esc(stepName(k))}</button>`:'');
+    document.body.appendChild(menu);
+    menu.style.left=Math.min(e.clientX,innerWidth-menu.offsetWidth-6)+'px';menu.style.top=Math.min(e.clientY,innerHeight-menu.offsetHeight-6)+'px';
+    menu.addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(b){const kk=+b.dataset.k;close();insertAfter(kk)}});
+  });
+  document.addEventListener('pointerdown',e=>{if(menu&&!menu.contains(e.target))close()},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  window.addEventListener('blur',close);
+  renderAll();
+})();
+</script>

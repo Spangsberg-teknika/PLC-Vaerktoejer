@@ -1,0 +1,6 @@
+*.exe
+*.res
+app/*.html
+app/*.css
+app/*.js
+release/

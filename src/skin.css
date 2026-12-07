@@ -1,0 +1,72 @@
+/* Fælles LabVIEW-skin for begge værktøjer. Indsættes sidst i hver side af programmet.
+   Rører IKKE tegnefladen (SVG'en i .sheet) – kun panelerne, knapperne og rammen omkring. */
+:root,:root[data-theme]{
+  --lv-win:#d4d4d4; --lv-face:#e3e3e3; --lv-panel:#d9d9d9; --lv-dark:#7f7f7f; --lv-darker:#555;
+  --lv-light:#ffffff; --lv-ink:#151515; --lv-muted:#4a4a4a; --lv-blue:#1736b8; --lv-field:#ffffff;
+  --bg:var(--lv-win)!important; --panel:var(--lv-panel)!important; --fg:var(--lv-ink)!important; --muted:var(--lv-muted)!important;
+  --line:var(--lv-dark)!important; --field:var(--lv-field)!important; --accent:#2c6e3a!important; --accent-soft:#dfe9e0!important;
+  --f-display:"Segoe UI",Tahoma,Arial,sans-serif!important; --f-body:"Segoe UI",Tahoma,Arial,sans-serif!important;
+  --f-mono:Consolas,"Lucida Console",monospace!important; color-scheme:light!important;
+}
+html body{background:var(--lv-win)!important;color:var(--lv-ink)!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
+.app{padding:10px!important;gap:10px!important;grid-template-columns:320px minmax(0,1fr)!important}
+aside{gap:8px!important}
+.brand{display:none!important}                 /* logoet sidder nu i programmets værktøjslinje */
+#project,.leds{display:none!important}           /* projekter styres af programmet */
+
+/* paneler: grå flade med 3D-kant og blå overskrift-ramme */
+.card{background:var(--lv-panel)!important;border:1px solid var(--lv-dark)!important;border-radius:2px!important;
+  box-shadow:inset 1px 1px 0 var(--lv-light),inset -1px -1px 0 #b5b5b5!important;padding:12px 10px 10px!important;gap:7px!important}
+.card::before,.card::after{display:none!important}
+.card h2{align-self:flex-start!important;margin:0!important;background:var(--lv-light)!important;color:var(--lv-blue)!important;
+  border:1px solid var(--lv-blue)!important;border-radius:0!important;padding:2px 8px!important;font:700 12px "Segoe UI",Tahoma,sans-serif!important;
+  letter-spacing:.06em!important;text-transform:uppercase}
+.card h2 .count,.card h2 .sub{color:var(--lv-ink)!important;font-family:Consolas,monospace!important}
+.hint,.pal-h{color:var(--lv-muted)!important}
+
+/* felter: hvide og nedsænkede */
+input[type=text],input[type=number],textarea,select{background:var(--lv-field)!important;color:var(--lv-ink)!important;border:1px solid var(--lv-dark)!important;
+  border-radius:0!important;box-shadow:inset 1px 1px 0 #9a9a9a!important}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--lv-blue)!important;outline-offset:0!important}
+
+/* knapper: klassiske hævede knapper */
+button.b{background:linear-gradient(#fbfbfb,#d6d6d6)!important;color:var(--lv-ink)!important;border:1px solid var(--lv-darker)!important;border-radius:3px!important;
+  box-shadow:inset 1px 1px 0 #fff!important;font-weight:500!important}
+button.b:hover{background:linear-gradient(#ffffff,#e2e2e2)!important}
+button.b:active{background:linear-gradient(#cfcfcf,#e8e8e8)!important;box-shadow:inset 1px 1px 2px rgba(0,0,0,.3)!important;transform:none!important}
+button.b.pri{font-weight:700!important;color:#0f4a1c!important}
+.ib{color:var(--lv-muted)!important}
+.seg button[aria-pressed="true"]{background:var(--lv-blue)!important;color:#fff!important}
+.sym{background:var(--lv-face)!important;border-color:var(--lv-dark)!important;border-radius:2px!important;color:var(--lv-ink)!important}
+.sym[aria-pressed="true"]{background:#dfe6ff!important;border-color:var(--lv-blue)!important;box-shadow:inset 0 0 0 1px var(--lv-blue)!important}
+.mod{background:var(--lv-face)!important;border-color:var(--lv-dark)!important;border-radius:2px!important}
+.mod .kind{background:var(--lv-light)!important;border:1px solid var(--lv-blue);color:var(--lv-blue)!important;border-radius:0!important}
+
+/* værktøjslinjen over papiret */
+.toolbar{background:var(--lv-panel)!important;border:1px solid var(--lv-dark)!important;border-radius:2px!important;
+  box-shadow:inset 1px 1px 0 var(--lv-light)!important;padding:6px 8px!important}
+.legend,.pen{color:var(--lv-muted)!important}
+
+/* arbejdsområdet: hvidt papir i en grå ramme (selve tegningen er uændret) */
+.sheet{background:#9b9b9b!important;border:1px solid var(--lv-darker)!important;border-radius:0!important;
+  box-shadow:inset 2px 2px 0 #6f6f6f,inset -1px -1px 0 #c4c4c4!important;padding:18px!important}
+.sheet svg{border-radius:0!important;box-shadow:0 0 0 1px #4d4d4d,3px 3px 0 rgba(0,0,0,.25)!important}
+
+/* dialoger */
+.modal .box{background:var(--lv-panel)!important;border:1px solid var(--lv-darker)!important;border-radius:2px!important;color:var(--lv-ink)!important}
+.toast{background:#202020!important;color:#fff!important;border-radius:2px!important}
+
+/* v3.2: samme tema, men én skarp streg pr. kant (som klassiske Windows-programmer) i stedet for dobbelte 3D-kanter */
+.card{position:relative;border:1px solid #4f4f4f!important;box-shadow:none!important}
+input[type=text],input[type=number],textarea,select{border:1px solid #6f6f6f!important;box-shadow:none!important}
+.mod{border:1px solid #6f6f6f!important;background:#ececec!important}
+.toolbar{border:1px solid #4f4f4f!important;box-shadow:none!important}
+.sheet{border:1px solid #4f4f4f!important;box-shadow:none!important}
+.sheet svg{box-shadow:0 0 0 1px #4d4d4d!important}
+.sym{border-color:#9a9a9a!important}
+
+/* fold-knap i panelets øverste højre hjørne */
+.cfold{position:absolute;top:5px;right:5px;width:18px;height:18px;display:grid;place-items:center;border:1px solid transparent;border-radius:2px;background:none;color:#6a6a6a;cursor:pointer;padding:0;font:10px/1 "Segoe UI",sans-serif}
+.cfold:hover{border-color:#7f7f7f;background:linear-gradient(#fbfbfb,#d6d6d6);color:#111}
+.card.folded{gap:0!important;padding-bottom:10px!important}
+.card.folded>*:not(h2):not(.cfold){display:none!important}
