@@ -11,9 +11,9 @@ Begge dele gemmes i én projektfil (`.plc`) og kan gemmes som PNG-billeder, som 
 
 ## ⬇ Download
 
-**[Hent nyeste version (PLC-Vaerktoejer.exe)](https://github.com/Spangsberg-teknika/PLC-Vaerktoejer/releases/latest/download/PLC-Vaerktoejer.exe)**
+**[Hent nyeste version (PLC-Vaerktoejer.exe)](https://raw.githubusercontent.com/Spangsberg-teknika/PLC-Vaerktoejer/dist/PLC-Vaerktoejer.exe)**
 
-Du kan også se alle versioner og hvad der er nyt under [Releases](https://github.com/Spangsberg-teknika/PLC-Vaerktoejer/releases).
+Hvad der er nyt, kan du se i [version.json](https://github.com/Spangsberg-teknika/PLC-Vaerktoejer/blob/dist/version.json) eller i popuppen i programmet.
 
 1. Hent filen, og læg den fx på skrivebordet. Du kan omdøbe den til `PLC Værktøjer.exe`, hvis du vil.
 2. Dobbeltklik for at starte. Programmet skal ikke installeres.
@@ -42,9 +42,9 @@ Byg med Go 1.22 eller nyere:
 GOPROXY=direct GOSUMDB=off GOFLAGS=-mod=mod ./build.sh
 ```
 
-En ny version udgives som en GitHub-release med tagget `v<version>` (fx `v3.2`) og to filer:
+En ny version udgives ved at erstatte indholdet af grenen **`dist`**, så den kun indeholder to filer:
 
 - `PLC-Vaerktoejer.exe`
 - `version.json` med `app`, `version`, `date`, `exe`, `sha256` og `notes`
 
-Programmet tjekker `releases/latest/download/version.json` og henter exe'en fra den præcise version. Bagefter kontrollerer det SHA-256, før den gamle exe bliver byttet ud.
+Programmet læser `version.json` fra `raw.githubusercontent.com/…/dist/` og henter exe'en samme sted fra. Bagefter kontrollerer det SHA-256, før den gamle exe bliver byttet ud. Hver version er også tagget i `main` som `v<version>`.

@@ -1,6 +1,6 @@
 package main
 
-// Opdatering: nyeste release på GitHub (Spangsberg-teknika/PLC-Vaerktoejer) med OneDrive-
+// Opdatering: nyeste version på GitHub (grenen "dist" i Spangsberg-teknika/PLC-Vaerktoejer) med OneDrive-
 // gruppemappen "Studiegruppe - Gruppe 1\M5\PLC\PLC Værktøjer" som backup. Den højeste version vinder.
 // GOD-versionen (din egen hovedversion i \Teknika\M5\Proces\) opdateres aldrig herfra.
 
@@ -167,8 +167,8 @@ func candidateDirs() []string {
 	return out
 }
 
-// GitHub: "latest/download" peger altid på nyeste release; exe'en hentes fra den præcise version (tag v<version>).
-var ghRepo = "https://github.com/Spangsberg-teknika/PLC-Vaerktoejer"
+// GitHub: grenen "dist" indeholder altid kun den nyeste version.json + exe.
+var ghBase = "https://raw.githubusercontent.com/Spangsberg-teknika/PLC-Vaerktoejer/dist/"
 
 const webDir = "web" // markerer, at opdateringen kommer fra GitHub
 
@@ -198,7 +198,7 @@ var httpGet = func(url string, max int64, timeout time.Duration) ([]byte, error)
 }
 
 func webVersion() *verInfo {
-	b, err := httpGet(ghRepo+"/releases/latest/download/version.json", 1<<20, 7*time.Second)
+	b, err := httpGet(ghBase+"version.json", 1<<20, 7*time.Second)
 	if err != nil {
 		return nil
 	}
@@ -288,7 +288,7 @@ func applyUpdate() error {
 	fail := "den nye version kunne ikke hentes – OneDrive er måske ikke færdig med at hente den. Vent lidt og prøv igen"
 	if dir == webDir {
 		fail = "den nye version kunne ikke hentes fra GitHub – tjek internetforbindelsen og prøv igen"
-		data, err = httpGet(ghRepo+"/releases/download/v"+v.Version+"/"+v.Exe, 64<<20, 3*time.Minute)
+		data, err = httpGet(ghBase+v.Exe, 64<<20, 3*time.Minute)
 	} else {
 		data, err = os.ReadFile(filepath.Join(dir, v.Exe))
 	}
