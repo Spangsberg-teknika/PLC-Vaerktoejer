@@ -210,7 +210,7 @@ const esc=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uF
 const $=id=>document.getElementById(id);
 const L=(x1,y1,x2,y2,ex='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.wire}" stroke-width="2" stroke-linecap="round" ${ex}/>`;
 const P=(d,ex='')=>`<path d="${d}" fill="none" stroke="${C.wire}" ${/stroke-width/.test(ex)?'':'stroke-width="2"'} stroke-linejoin="round" ${ex}/>`; // ingen dobbelt stroke-width (ellers kan billedet ikke laves)
-const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.size||17}" ${o.anchor?`text-anchor="${o.anchor}"`:''} ${o.italic===false?'':'font-style="italic"'} ${o.bold?'font-weight="bold"':''} fill="${o.fill||C.ink}">${esc(s)}</text>`;
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.size||17}" ${o.anchor?`text-anchor="${o.anchor}"`:''} ${o.italic===false?'':'font-style="italic"'} ${o.bold?'font-weight="bold"':''} ${o.mt!=null?`data-mt="${o.mt}" style="cursor:text"`:''} fill="${o.fill||C.ink}">${esc(s)}</text>`;
 
 function wrapName(s,max=10){
   const parts=String(s).split(/(?<=[\s_\-])/);const lines=[];let cur='';
@@ -332,21 +332,21 @@ function svgString(forExport){
       const yR=Y+40,yC=Y+250;
       o+=rail(yR,'24 V');ins(yR,yC);
       o+=cardRect(yC,88,C.inFill);pins('in',m.inN,yC+26);
-      o+=T(LM+w/2,yC+68,m.title,{anchor:'middle',size:21});
+      o+=T(LM+w/2,yC+68,m.title,{anchor:'middle',size:21,mt:mi});
       o+=T(LM-62,yC+4,'0 V');
       o+=rail(Y+440,'0 V');
     }else if(m.kind==='out'){
       const yC=Y+120,yR0=Y+430;
       o+=rail(Y+40,'24 V');
       o+=cardRect(yC,104,C.outFill);
-      o+=T(LM+w/2,yC+36,m.title,{anchor:'middle',size:21});pins('out',m.outN,yC+94);
+      o+=T(LM+w/2,yC+36,m.title,{anchor:'middle',size:21,mt:mi});pins('out',m.outN,yC+94);
       o+=T(LM-62,yC+110,'24 V');
       outs(yC+104,yR0);o+=rail(yR0,'0 V');
     }else{
       const yR=Y+40,yI=Y+250,yR0=Y+620;
       o+=rail(yR,'24 V');ins(yR,yI);
       o+=cardRect(yI,40,C.inFill);pins('in',m.inN,yI+28);
-      o+=cardRect(yI+40,58,C.plcFill);o+=T(LM+w/2,yI+78,m.title,{anchor:'middle',size:22});
+      o+=cardRect(yI+40,58,C.plcFill);o+=T(LM+w/2,yI+78,m.title,{anchor:'middle',size:22,mt:mi});
       o+=cardRect(yI+98,40,C.plcOut);pins('out',m.outN,yI+126);
       o+=T(LM-62,yI+4,'0 V');o+=T(LM-62,yI+150,'24 V');
       outs(yI+138,yR0);o+=rail(yR0,'0 V');
@@ -702,6 +702,38 @@ buildPalette();renderAll();
     if(t.closest('#sheet svg')||t.closest('aside')||t.closest('.plczoom')||t.closest('.modal')||t.closest('.ctxm'))return;
     window.__plcDeselect()},true);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sel&&!document.querySelector('.modal:not([hidden])'))window.__plcDeselect()});
+})();
+</script>
+<style>
+.ined{position:fixed;z-index:9999;min-width:180px;max-width:340px;font:15px Tahoma,Verdana,sans-serif;padding:5px 7px;border:2px solid #1736b8;background:#fff;color:#111;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+</style>
+<script>
+/* v3.6: dobbeltklik på en kanal (navnet) eller på modulets navn redigerer teksten direkte i tegningen.
+   Enter/klik udenfor = gem, Esc = fortryd. */
+(function(){
+  function open(cx,cy,val,put){
+    const f=document.createElement('input');f.type='text';f.className='ined';f.value=val;f.title='Enter / klik udenfor = gem · Esc = fortryd';
+    document.body.appendChild(f);
+    f.style.left=Math.max(4,Math.min(cx-90,innerWidth-f.offsetWidth-8))+'px';f.style.top=Math.max(4,Math.min(cy-16,innerHeight-f.offsetHeight-8))+'px';
+    f.focus();f.select();let done=false;
+    const fin=ok=>{if(done)return;done=true;const nv=f.value.trim();f.remove();if(ok&&nv!==val){snap();put(nv);renderAll()}};
+    f.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();fin(true)}else if(e.key==='Escape'){e.preventDefault();fin(false)}});
+    f.addEventListener('blur',()=>fin(true));
+  }
+  // Tegningen tegnes om ved første klik (markering), så browserens eget dobbeltklik kommer ikke altid – vi tæller selv
+  let lastC=null;
+  $('sheet').addEventListener('click',e=>{const now=Date.now();
+    if(lastC&&now-lastC.t<450&&Math.abs(e.clientX-lastC.x)<6&&Math.abs(e.clientY-lastC.y)<6){lastC=null;dbl(e)}
+    else lastC={t:now,x:e.clientX,y:e.clientY}});
+  function dbl(e){
+    const tg=document.elementFromPoint(e.clientX,e.clientY)||e.target;
+    const mt=tg.closest&&tg.closest('[data-mt]');
+    if(mt){e.preventDefault();const m=S.mods[+mt.dataset.mt];if(!m)return;open(e.clientX,e.clientY,m.title||'',v=>{m.title=v});return}
+    const h=tg.closest&&tg.closest('.hit');if(!h)return;e.preventDefault();
+    sel={m:+h.dataset.m,side:h.dataset.s,i:+h.dataset.i};renderAll();
+    const ch=getCh();
+    open(e.clientX,e.clientY,ch?ch.name||'':'',v=>{const s0=sel;sel={m:+h.dataset.m,side:h.dataset.s,i:+h.dataset.i};ensureCh().name=v;sel=s0});
+  }
 })();
 </script>
 </body>

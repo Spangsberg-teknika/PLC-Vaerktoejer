@@ -84,7 +84,7 @@
 </div>
 
 <script>
-const KEY="plc-funktionsdiagram-v1",C={paper:"#ffffff",grid:"#e2e6ec",gridMajor:"#cfd5de",ink:"#111111",inBar:"#0000ff",outBar:"#00cc00",tran:"#d42020",step:"#13b43c",font:"Arial, Helvetica, sans-serif"},G={LW:120,CW:26,RH:52,PAD:20};function blank(t){return Array(t).fill(!1)}function fill(t,e){const n=blank(t);return e.forEach(([t,e])=>{for(let a=t;a<=e;a++)n[a]=!0}),n}function example(){return{title:"",cols:34,step0:"Standby",inputs:[["S1",[[2,2]]],["S2",[[20,20]]],["S3",[[8,8]]],["LS1",[[0,9],[22,33]]],["LS2",[[6,25]]],["LS3",[[3,29]]]].map(([t,e])=>({name:t,cells:fill(34,e)})),outputs:[["V1",[[2,7]]],["V2",[[20,29]]],["K1",[[8,19]]]].map(([t,e])=>({name:t,cells:fill(34,e)})),trans:[{b:2,cond:"S1 = 1",step:"Fyldning"},{b:8,cond:"S3 = 1",step:"Opvarmning"},{b:20,cond:"S2 = 1",step:""}]}}let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(t){}function clean(){return{title:"",cols:40,z0:!0,step0:"",inputs:[],outputs:[],trans:[]}}function valid(t){return t&&Array.isArray(t.inputs)&&Array.isArray(t.outputs)&&Array.isArray(t.trans)&&t.cols>0}function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(t){}}valid(S)&&JSON.stringify(S)!==JSON.stringify(example())||(S=clean());const hist=[],redoStack=[];let lastSnapPushed=!1,lastRestored=null;function snap(){const t=JSON.stringify(S);lastSnapPushed=hist[hist.length-1]!==t,lastSnapPushed&&(hist.push(t),hist.length>200&&hist.shift())}function unsnap(){lastSnapPushed&&(hist.pop(),lastSnapPushed=!1)}function undo(){const t=JSON.stringify(S);let e=null;for(;hist.length;){const n=hist.pop();if(n!==t){e=n;break}}null!==e?(redoStack.push(t),S=JSON.parse(e),lastRestored=e,renderAll(),toast("Fortrudt")):toast("Intet at fortryde")}function redo(){if(!redoStack.length||JSON.stringify(S)!==lastRestored)return redoStack.length=0,void toast("Intet at gentage");hist.push(JSON.stringify(S));const t=redoStack.pop();S=JSON.parse(t),lastRestored=t,renderAll(),toast("Gentaget")}window.undo=undo,window.redo=redo;const esc=t=>String(t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').replace(/[&<>"]/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[t])),$=t=>document.getElementById(t);function lbl(k,c,a){c=String(c==null?"":c).trim();return c?(/^\d+$/.test(c)?k+c:c):k+a}function layout(){const t=Math.max(0,...[...S.inputs,...S.outputs].map(t=>(t.name||"").length));G.LW=Math.max(150,Math.ceil(9.6*t)+60);const nl=t=>String(t||"").split("\n").length,tl=Math.max(1,...S.trans.filter(t=>t.b>0&&t.b<S.cols).map(t=>nl(t.cond))),sl=Math.max(1,nl(S.step0),...S.trans.filter(t=>t.b>0&&t.b<S.cols).map(t=>nl(t.step))),e=G.PAD+(S.title?36:0),n=e,a=e+27+17*tl,s=a+35+17*sl,i=s+30,o=i+S.inputs.length*G.RH+34,l=o+30;return{tl:tl,sl:sl,top:e,transY:n,stepY:a,secIn:s,inTop:i,secOut:o,outTop:l,H:l+S.outputs.length*G.RH+G.PAD,W:G.LW+S.cols*G.CW+G.PAD+10}}function runs(t){const e=[];let n=-1;return t.forEach((t,a)=>{t&&n<0&&(n=a),!t&&n>=0&&(e.push([n,a-1]),n=-1)}),n>=0&&e.push([n,t.length-1]),e}function svgString(t){const e=layout(),{LW:n,CW:a,RH:s}=G,i=n,o=n+S.cols*a;let l=`<svg xmlns="http://www.w3.org/2000/svg" width="${e.W}" height="${e.H}" viewBox="0 0 ${e.W} ${e.H}" font-family="${C.font}">`;l+=`<rect width="${e.W}" height="${e.H}" fill="${C.paper}"/>`;if(!S.noGrid){for(let t=i%a;t<=e.W;t+=a/2){const n=Math.abs((t-i)/a-Math.round((t-i)/a))<.01;l+=`<line x1="${t}" y1="0" x2="${t}" y2="${e.H}" stroke="${n?C.gridMajor:C.grid}" stroke-width="${n?1:.6}"/>`}for(let t=e.inTop%(s/2);t<=e.H;t+=s/2)l+=`<line x1="0" y1="${t}" x2="${e.W}" y2="${t}" stroke="${C.grid}" stroke-width=".6"/>`}l+=`<rect width="${i-6}" height="${e.H}" fill="${C.paper}"/>`,S.title&&(l+=`<text x="${G.PAD}" y="${G.PAD+20}" font-size="20" font-weight="bold" fill="${C.ink}">${esc(S.title)}</text>`),l+=`<text x="${G.PAD-6}" y="${e.secIn+20}" font-size="20" font-weight="bold" fill="${C.ink}">Input</text>`,l+=`<text x="${G.PAD-6}" y="${e.secOut+20}" font-size="20" font-weight="bold" fill="${C.ink}">Output</text>`;const r=(t,e,n,r)=>{t.forEach((t,r)=>{const c=e+r*s+s-10;l+=`<text x="${G.PAD+18}" y="${c-6}" font-size="15" font-weight="bold" fill="${C.ink}">${esc(t.name||"—")}</text>`,runs(t.cells.slice(0,S.cols)).forEach(([t,e])=>{l+=`<rect x="${i+t*a}" y="${c-26}" width="${(e-t+1)*a}" height="26" fill="${n}" stroke="${C.ink}" stroke-width="1.2"/>`}),l+=`<line x1="${i}" y1="${c}" x2="${o}" y2="${c}" stroke="${C.ink}" stroke-width="2.6"/>`})};r(S.inputs,e.inTop,C.inBar),r(S.outputs,e.outTop,C.outBar);const c=S.trans.filter(t=>t.b>0&&t.b<S.cols).sort((t,e)=>t.b-e.b);c.forEach((t,n)=>{const s=i+t.b*a;l+=`<line x1="${s}" y1="${e.transY+17+17*e.tl}" x2="${s}" y2="${e.H-G.PAD+6}" stroke="${C.tran}" stroke-width="1.3" stroke-dasharray="7 5"/>`,l+=`<text x="${s}" y="${e.transY+12}" text-anchor="middle" font-size="14" font-style="italic" fill="${C.tran}">${esc(lbl("Tran",t.tno,n+(S.z0?0:1)))}:</text>`,t.cond&&String(t.cond).split("\n").forEach((x,k)=>{l+=`<text x="${s}" y="${e.transY+29+17*k}" text-anchor="middle" font-size="14" font-style="italic" fill="${C.tran}">${esc(x)}</text>`})});const d=[0,...c.map(t=>t.b),S.cols],p=[S.step0,...c.map(t=>t.step)],q=[S.step0no,...c.map(t=>t.sno)];for(let t=0;t<d.length-1;t++){const n=i+(d[t]+d[t+1])/2*a;l+=`<text x="${n}" y="${e.stepY+12}" text-anchor="middle" font-size="14" font-style="italic" fill="${C.step}">${esc(lbl("Step",q[t],t))}:</text>`,p[t]&&String(p[t]).split("\n").forEach((x,k)=>{l+=`<text x="${n}" y="${e.stepY+29+17*k}" text-anchor="middle" font-size="14" font-style="italic" fill="${C.step}">${esc(x)}</text>`})}if(!t){for(let t=0;t<=S.cols;t++)l+=`<rect class="bhit" data-b="${t}" x="${i+t*a-a/2}" y="${e.transY-4}" width="${a}" height="${e.secIn-e.transY}"><title>Sæt/fjern transition her</title></rect>`;const t=(t,e,n)=>t.forEach((t,o)=>{for(let t=0;t<S.cols;t++)l+=`<rect class="hit ${n}" data-k="${n}" data-r="${o}" data-c="${t}" x="${i+t*a}" y="${e+o*s+4}" width="${a}" height="${s-8}"/>`});t(S.inputs,e.inTop,"i"),t(S.outputs,e.outTop,"o")}return l+"</svg>"}function drawDiagram(){$("sheet").innerHTML=svgString(!1),save()}let paint=null;const listOf=t=>"i"===t?S.inputs:S.outputs;function applyAt(t){if(!t||!t.classList||!t.classList.contains("hit"))return;const e=t.dataset.k,n=+t.dataset.r,a=+t.dataset.c;if(e!==paint.k||n!==paint.r)return;const s=listOf(e)[n].cells;let i=!1;const o=Math.min(paint.c,a),l=Math.max(paint.c,a);for(let t=o;t<=l;t++)s[t]!==paint.v&&(s[t]=paint.v,i=!0);paint.c=a,i&&drawDiagram()}function tagList(t){const e=listOf(t),n=$("i"===t?"inList":"outList");$("i"===t?"inCount":"outCount").textContent=e.length,n.innerHTML=e.map((e,n)=>`<div class="tag">\n<input type="text" id="${t}name${n}" value="${esc(e.name)}" data-k="${t}" data-i="${n}" aria-label="Navn">\n<button class="ib" data-mv="-1" data-k="${t}" data-i="${n}" title="Flyt op">↑</button>\n<button class="ib" data-mv="1" data-k="${t}" data-i="${n}" title="Flyt ned">↓</button>\n<button class="ib del" data-del data-k="${t}" data-i="${n}" title="Slet">×</button></div>`).join("")}function seqList(){const t=S.trans.filter(t=>t.b>0&&t.b<S.cols).sort((t,e)=>t.b-e.b);let e=`<div class="st"><input class="kno st-k" type="text" id="sn0" data-sn0 value="${esc(S.step0no||"")}" placeholder="Step0" title="Eget nummer/navn – tomt = automatisk"><textarea class="ml" rows="1" id="step0" data-s0 placeholder="Navn" title="Enter = ny linje">${esc(S.step0||"")}</textarea><span></span></div>`;t.forEach((t,n)=>{const a=S.trans.indexOf(t);e+=`<div class="tr"><input class="kno tr-k" type="text" id="tn${a}" data-tn="${a}" value="${esc(t.tno||"")}" placeholder="Tran${n+(S.z0?0:1)}" title="Eget nummer/navn – tomt = automatisk"><textarea class="ml" rows="1" id="tc${a}" data-tc="${a}" placeholder="" title="Enter = ny linje">${esc(t.cond)}</textarea><input type="number" id="tb${a}" min="1" max="${S.cols-1}" value="${t.b}" data-tb="${a}" title="Tidsfelt"><button class="ib del" data-tdel="${a}" title="Slet transition">×</button></div>`,e+=`<div class="st"><input class="kno st-k" type="text" id="sn${a}" data-sn="${a}" value="${esc(t.sno||"")}" placeholder="Step${n+1}" title="Eget nummer/navn – tomt = automatisk"><textarea class="ml" rows="1" id="ts${a}" data-ts="${a}" placeholder="" title="Enter = ny linje">${esc(t.step)}</textarea><span></span></div>`}),$("seq").innerHTML=e,growAll()}function renderAll(){$("title").value=S.title||"",$("cols").value=S.cols,tagList("i"),tagList("o"),seqList(),drawDiagram()}function addTag(t,e){listOf(t).push({name:e,cells:blank(S.cols)})}$("sheet").addEventListener("pointerdown",t=>{const e=t.target.closest(".hit"),n=t.target.closest(".bhit");if(n){snap();const t=+n.dataset.b,e=S.trans.findIndex(e=>e.b===t);if(e>=0)S.trans.splice(e,1);else{if(0===t||t===S.cols)return toast("En transition skal ligge inde i diagrammet"),void unsnap();S.trans.push({b:t,cond:"",step:""})}return void renderAll()}if(!e)return;t.preventDefault(),snap();const a=e.dataset.k,s=+e.dataset.r,i=+e.dataset.c;paint={k:a,r:s,c:i,v:!listOf(a)[s].cells[i]},listOf(a)[s].cells[i]=paint.v,drawDiagram()}),window.addEventListener("pointermove",t=>{paint&&applyAt(document.elementFromPoint(t.clientX,t.clientY))}),window.addEventListener("pointerup",()=>{paint=null}),window.addEventListener("pointercancel",()=>{paint=null}),document.addEventListener("focusin",t=>{t.target.matches("aside input,aside textarea.ml")&&snap()}),document.addEventListener("input",t=>{const e=t.target,n=e.dataset;if("title"===e.id)S.title=e.value;else if(n.k&&void 0!==n.i&&"text"===e.type)listOf(n.k)[+n.i].name=e.value;else if("s0"in n)S.step0=e.value;else if(void 0!==n.tc)S.trans[+n.tc].cond=e.value;else if(void 0!==n.ts)S.trans[+n.ts].step=e.value;else{if(void 0===n.tb)return;{const t=parseInt(e.value);if(!(t>0&&t<S.cols)||S.trans.some((e,a)=>a!=n.tb&&e.b===t))return;S.trans[+n.tb].b=t}}drawDiagram()}),document.addEventListener("change",t=>{const e=t.target;if("cols"===e.id){const t=Math.max(4,Math.min(200,parseInt(e.value)||S.cols));snap(),[...S.inputs,...S.outputs].forEach(e=>{for(;e.cells.length<t;)e.cells.push(!1)}),S.cols=t,renderAll()}else void 0!==e.dataset.tb&&renderAll()}),document.addEventListener("keydown",t=>{if((t.ctrlKey||t.metaKey)&&!t.altKey&&("z"===t.key.toLowerCase()||"y"===t.key.toLowerCase())&&!t.target.matches("textarea:not(.ml)"))return t.preventDefault(),t.target.matches("input,textarea")&&t.target.blur(),void("y"===t.key.toLowerCase()||t.shiftKey?redo():undo());if("Enter"===t.key&&t.target.matches(".tag input")){const e=t.target.dataset.k,n=+t.target.dataset.i;n===listOf(e).length-1&&(snap(),addTag(e,""),tagList(e),drawDiagram());const a=$(e+"name"+(n+1));a&&a.focus()}"Escape"===t.key&&document.querySelectorAll(".modal").forEach(t=>t.hidden=!0)}),document.addEventListener("click",t=>{const e=t.target.closest("button");if(!e)return;const n=e.dataset;if(n.mv){snap();const t=listOf(n.k),e=+n.i,a=e+ +n.mv;if(a<0||a>=t.length)return void unsnap();[t[e],t[a]]=[t[a],t[e]],tagList(n.k),drawDiagram()}else if("del"in n)snap(),listOf(n.k).splice(+n.i,1),tagList(n.k),drawDiagram();else if(void 0!==n.tdel)snap(),S.trans.splice(+n.tdel,1),renderAll();else if(n.paste){const t=$("in"===n.paste?"pasteIn":"pasteOut");t.hidden=!t.hidden,t.hidden||t.querySelector("textarea").focus()}else if(n.dopaste){const t="in"===n.dopaste?"i":"o",e=$("in"===n.dopaste?"pasteInTxt":"pasteOutTxt"),a=e.value.split(/\r?\n/).map(t=>t.trim().split(/[\t;,]|\s{2,}/)[0].trim()).filter(Boolean);if(!a.length)return void toast("Ingen tags fundet i teksten");snap(),a.forEach(e=>addTag(t,e)),e.value="",e.closest(".paste").hidden=!0,tagList(t),drawDiagram(),toast(`${a.length} tags tilføjet`)}else"close"in n&&(e.closest(".modal").hidden=!0)}),$("addIn").onclick=()=>{snap(),addTag("i",""),tagList("i"),drawDiagram(),$("iname"+(S.inputs.length-1)).focus()},$("addOut").onclick=()=>{snap(),addTag("o",""),tagList("o"),drawDiagram(),$("oname"+(S.outputs.length-1)).focus()},$("undo").onclick=undo,$("redo").onclick=redo,$("clearSig").onclick=()=>{snap(),[...S.inputs,...S.outputs].forEach(t=>t.cells=blank(S.cols)),drawDiagram(),toast("Signaler ryddet – Fortryd henter dem tilbage")};let pngBlob=null,pngUrl=null;function makePng(t){const e=svgString(!0),n=layout(),a=new Image,s=Math.max(1,Math.min(4,Math.sqrt(9e7/(n.W*n.H)),16e3/Math.max(n.W,n.H)));a.onload=()=>{const e=document.createElement("canvas");e.width=n.W*s,e.height=n.H*s;const i=e.getContext("2d");i.scale(s,s),i.drawImage(a,0,0),e.toBlob(e=>{pngBlob=e,pngUrl&&URL.revokeObjectURL(pngUrl),pngUrl=URL.createObjectURL(e),t(e)},"image/png")},a.onerror=()=>toast("Billedet kunne ikke laves"),a.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(e)}$("export").onclick=()=>makePng(()=>{$("pngImg").src=pngUrl,$("mImg").hidden=!1}),$("dlNow").onclick=()=>makePng(t=>saveFile(fname("png"),t)),$("copyImg").onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({"image/png":pngBlob})]),toast("Billede kopieret – sæt ind med Ctrl+V")}catch(t){toast("Kopiering mislykkedes – brug Gem PNG i stedet")}};let dl=null;try{window.claude?.use&&window.claude.use("downloads").then(t=>{dl=t}).catch(()=>{})}catch(t){}const fname=t=>(S.title||"funktionsdiagram").replace(/[^\w\-æøåÆØÅ ]/g,"").trim()+"."+t;function toB64(t){return new Promise(e=>{const n=t instanceof Blob?t:new Blob([t]),a=new FileReader;a.onload=()=>e(String(a.result).split(",")[1]||""),a.readAsDataURL(n)})}async function saveFile(t,e){if(window.plcSaveFile)try{const n=await window.plcSaveFile(t,await toB64(e));n&&toast("Gemt: "+n)}catch(t){toast("Kunne ikke gemme: "+t)}else{if(dl)try{return await dl.save({filename:t,data:e}),void toast("Gemt")}catch(t){if(t&&"declined"===t.code)return}if(!window.claude){const n=URL.createObjectURL(e instanceof Blob?e:new Blob([e])),a=document.createElement("a");return a.href=n,a.download=t,document.body.appendChild(a),a.click(),a.remove(),void setTimeout(()=>URL.revokeObjectURL(n),4e3)}toast("Download virker ikke her – højreklik på billedet eller brug Kopier")}}$("dlImg").onclick=()=>saveFile(fname("png"),pngBlob);const saveSvg=()=>saveFile(fname("svg"),new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+svgString(!0)],{type:"image/svg+xml"}));function toast(t){document.querySelectorAll(".toast").forEach(t=>t.remove());const e=document.createElement("div");e.className="toast",e.textContent=t,document.body.appendChild(e),setTimeout(()=>e.remove(),2600)}$("project").onclick=()=>{$("projTxt").value=JSON.stringify(S),$("mProj").hidden=!1},$("projCopy").onclick=async()=>{const t=$("projTxt");try{await navigator.clipboard.writeText(t.value),toast("Kopieret")}catch(e){t.focus(),t.select(),toast("Markeret – tryk Ctrl+C")}},$("projDl").onclick=()=>saveFile(fname("json"),JSON.stringify(S,null,1)),$("projOpen").onclick=async()=>{if(window.plcOpenFile)try{const t=await window.plcOpenFile();if(!t)return;const e=JSON.parse(t);if(!valid(e))throw 0;snap(),S=e,renderAll(),$("mProj").hidden=!0,toast("Projekt åbnet")}catch(t){toast("Filen er ikke et gyldigt projekt")}else toast("Åbn fil virker kun i programmet – brug Åbn fra tekst")},$("projLoad").onclick=()=>{try{const t=JSON.parse($("projTxt").value);if(!valid(t))throw 0;snap(),S=t,renderAll(),$("mProj").hidden=!0,toast("Projekt åbnet")}catch(t){toast("Teksten er ikke et gyldigt projekt")}},$("projNew").onclick=()=>{snap(),S=clean(),renderAll(),$("mProj").hidden=!0,toast("Nyt diagram – Fortryd henter det gamle")},document.querySelectorAll(".modal").forEach(t=>t.addEventListener("click",e=>{e.target===t&&(t.hidden=!0)})),renderAll();
+function trOn(t){return t.b>0&&(t.b<S.cols||!!S.ret&&t.b===S.cols)}const KEY="plc-funktionsdiagram-v1",C={paper:"#ffffff",grid:"#e2e6ec",gridMajor:"#cfd5de",ink:"#111111",inBar:"#0000ff",outBar:"#00cc00",tran:"#d42020",step:"#13b43c",font:"Arial, Helvetica, sans-serif"},G={LW:120,CW:26,RH:52,PAD:20};function blank(t){return Array(t).fill(!1)}function fill(t,e){const n=blank(t);return e.forEach(([t,e])=>{for(let a=t;a<=e;a++)n[a]=!0}),n}function example(){return{title:"",cols:34,step0:"Standby",inputs:[["S1",[[2,2]]],["S2",[[20,20]]],["S3",[[8,8]]],["LS1",[[0,9],[22,33]]],["LS2",[[6,25]]],["LS3",[[3,29]]]].map(([t,e])=>({name:t,cells:fill(34,e)})),outputs:[["V1",[[2,7]]],["V2",[[20,29]]],["K1",[[8,19]]]].map(([t,e])=>({name:t,cells:fill(34,e)})),trans:[{b:2,cond:"S1 = 1",step:"Fyldning"},{b:8,cond:"S3 = 1",step:"Opvarmning"},{b:20,cond:"S2 = 1",step:""}]}}let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(t){}function clean(){return{title:"",cols:40,z0:!0,step0:"",inputs:[],outputs:[],trans:[]}}function valid(t){return t&&Array.isArray(t.inputs)&&Array.isArray(t.outputs)&&Array.isArray(t.trans)&&t.cols>0}function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(t){}}valid(S)&&JSON.stringify(S)!==JSON.stringify(example())||(S=clean());const hist=[],redoStack=[];let lastSnapPushed=!1,lastRestored=null;function snap(){const t=JSON.stringify(S);lastSnapPushed=hist[hist.length-1]!==t,lastSnapPushed&&(hist.push(t),hist.length>200&&hist.shift())}function unsnap(){lastSnapPushed&&(hist.pop(),lastSnapPushed=!1)}function undo(){const t=JSON.stringify(S);let e=null;for(;hist.length;){const n=hist.pop();if(n!==t){e=n;break}}null!==e?(redoStack.push(t),S=JSON.parse(e),lastRestored=e,renderAll(),toast("Fortrudt")):toast("Intet at fortryde")}function redo(){if(!redoStack.length||JSON.stringify(S)!==lastRestored)return redoStack.length=0,void toast("Intet at gentage");hist.push(JSON.stringify(S));const t=redoStack.pop();S=JSON.parse(t),lastRestored=t,renderAll(),toast("Gentaget")}window.undo=undo,window.redo=redo;const esc=t=>String(t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').replace(/[&<>"]/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[t])),$=t=>document.getElementById(t);function lbl(k,c,a){c=String(c==null?"":c).trim();return c?(/^\d+$/.test(c)?k+c:c):k+a}function layout(){const t=Math.max(0,...[...S.inputs,...S.outputs].map(t=>(t.name||"").length));G.LW=Math.max(150,Math.ceil(9.6*t)+60);const nl=t=>String(t||"").split("\n").length,tl=Math.max(1,...S.trans.filter(t=>trOn(t)).map(t=>nl(t.cond))),sl=Math.max(1,nl(S.step0),...S.trans.filter(t=>trOn(t)).map(t=>nl(t.step))),e=G.PAD+(S.title?36:0),n=e,a=e+27+17*tl,s=a+35+17*sl,i=s+30,o=i+S.inputs.length*G.RH+34,l=o+30;return{tl:tl,sl:sl,top:e,transY:n,stepY:a,secIn:s,inTop:i,secOut:o,outTop:l,H:l+S.outputs.length*G.RH+G.PAD,W:G.LW+S.cols*G.CW+G.PAD+10+(S.ret?80:0)}}function runs(t){const e=[];let n=-1;return t.forEach((t,a)=>{t&&n<0&&(n=a),!t&&n>=0&&(e.push([n,a-1]),n=-1)}),n>=0&&e.push([n,t.length-1]),e}function svgString(t){const e=layout(),{LW:n,CW:a,RH:s}=G,i=n,o=n+S.cols*a;let l=`<svg xmlns="http://www.w3.org/2000/svg" width="${e.W}" height="${e.H}" viewBox="0 0 ${e.W} ${e.H}" font-family="${C.font}">`;l+=`<rect width="${e.W}" height="${e.H}" fill="${C.paper}"/>`;if(!S.noGrid){for(let t=i%a;t<=e.W;t+=a/2){const n=Math.abs((t-i)/a-Math.round((t-i)/a))<.01;l+=`<line x1="${t}" y1="0" x2="${t}" y2="${e.H}" stroke="${n?C.gridMajor:C.grid}" stroke-width="${n?1:.6}"/>`}for(let t=e.inTop%(s/2);t<=e.H;t+=s/2)l+=`<line x1="0" y1="${t}" x2="${e.W}" y2="${t}" stroke="${C.grid}" stroke-width=".6"/>`}l+=`<rect width="${i-6}" height="${e.H}" fill="${C.paper}"/>`,S.title&&(l+=`<text x="${G.PAD}" y="${G.PAD+20}" font-size="20" font-weight="bold" fill="${C.ink}">${esc(S.title)}</text>`),l+=`<text x="${G.PAD-6}" y="${e.secIn+20}" font-size="20" font-weight="bold" fill="${C.ink}">Input</text>`,l+=`<text x="${G.PAD-6}" y="${e.secOut+20}" font-size="20" font-weight="bold" fill="${C.ink}">Output</text>`;const r=(t,e,n,r)=>{t.forEach((t,r)=>{const c=e+r*s+s-10;l+=`<text x="${G.PAD+18}" y="${c-6}" font-size="15" font-weight="bold" fill="${C.ink}">${esc(t.name||"—")}</text>`,runs(t.cells.slice(0,S.cols)).forEach(([t,e])=>{l+=`<rect x="${i+t*a}" y="${c-26}" width="${(e-t+1)*a}" height="26" fill="${n}" stroke="${C.ink}" stroke-width="1.2"/>`}),l+=`<line x1="${i}" y1="${c}" x2="${o}" y2="${c}" stroke="${C.ink}" stroke-width="2.6"/>`})};r(S.inputs,e.inTop,C.inBar),r(S.outputs,e.outTop,C.outBar);const c=S.trans.filter(t=>trOn(t)).sort((t,e)=>t.b-e.b);c.forEach((t,n)=>{const s=i+t.b*a;l+=`<line x1="${s}" y1="${e.transY+17+17*e.tl}" x2="${s}" y2="${e.H-G.PAD+6}" stroke="${C.tran}" stroke-width="1.3" stroke-dasharray="7 5"/>`,l+=`<text x="${s}" y="${e.transY+12}" text-anchor="middle" font-size="14" font-style="italic" data-ed="t${S.trans.indexOf(t)}" fill="${C.tran}">${esc(lbl("Tran",t.tno,n+(S.z0?0:1)))}:</text>`+(S.ret&&t.b===S.cols?`<text x="${s+8}" y="${e.stepY+12}" font-size="14" font-style="italic" fill="${C.step}">↺ Step0</text>`:""),t.cond&&String(t.cond).split("\n").forEach((x,k)=>{l+=`<text x="${s}" y="${e.transY+29+17*k}" text-anchor="middle" font-size="14" font-style="italic" data-ed="t${S.trans.indexOf(t)}" fill="${C.tran}">${esc(x)}</text>`})});const d=[0,...c.map(t=>t.b),S.cols],p=[S.step0,...c.map(t=>t.step)],q=[S.step0no,...c.map(t=>t.sno)];for(let t=0;t<d.length-1;t++){if(d[t+1]<=d[t])continue;const n=i+(d[t]+d[t+1])/2*a;l+=`<text x="${n}" y="${e.stepY+12}" text-anchor="middle" font-size="14" font-style="italic" data-ed="s${t}" fill="${C.step}">${esc(lbl("Step",q[t],t))}:</text>`,p[t]&&String(p[t]).split("\n").forEach((x,k)=>{l+=`<text x="${n}" y="${e.stepY+29+17*k}" text-anchor="middle" font-size="14" font-style="italic" data-ed="s${t}" fill="${C.step}">${esc(x)}</text>`})}if(!t){for(let t=0;t<=S.cols;t++)l+=`<rect class="bhit" data-b="${t}" x="${i+t*a-a/2}" y="${e.transY-4}" width="${a}" height="${e.secIn-e.transY}"><title>Sæt/fjern transition her</title></rect>`;const t=(t,e,n)=>t.forEach((t,o)=>{for(let t=0;t<S.cols;t++)l+=`<rect class="hit ${n}" data-k="${n}" data-r="${o}" data-c="${t}" x="${i+t*a}" y="${e+o*s+4}" width="${a}" height="${s-8}"/>`});t(S.inputs,e.inTop,"i"),t(S.outputs,e.outTop,"o")}return l+"</svg>"}function drawDiagram(){$("sheet").innerHTML=svgString(!1),save()}let paint=null;const listOf=t=>"i"===t?S.inputs:S.outputs;function applyAt(t){if(!t||!t.classList||!t.classList.contains("hit"))return;const e=t.dataset.k,n=+t.dataset.r,a=+t.dataset.c;if(e!==paint.k||n!==paint.r)return;const s=listOf(e)[n].cells;let i=!1;const o=Math.min(paint.c,a),l=Math.max(paint.c,a);for(let t=o;t<=l;t++)s[t]!==paint.v&&(s[t]=paint.v,i=!0);paint.c=a,i&&drawDiagram()}function tagList(t){const e=listOf(t),n=$("i"===t?"inList":"outList");$("i"===t?"inCount":"outCount").textContent=e.length,n.innerHTML=e.map((e,n)=>`<div class="tag">\n<input type="text" id="${t}name${n}" value="${esc(e.name)}" data-k="${t}" data-i="${n}" aria-label="Navn">\n<button class="ib" data-mv="-1" data-k="${t}" data-i="${n}" title="Flyt op">↑</button>\n<button class="ib" data-mv="1" data-k="${t}" data-i="${n}" title="Flyt ned">↓</button>\n<button class="ib del" data-del data-k="${t}" data-i="${n}" title="Slet">×</button></div>`).join("")}function seqList(){const t=S.trans.filter(t=>trOn(t)).sort((t,e)=>t.b-e.b);let e=`<div class="st"><input class="kno st-k" type="text" id="sn0" data-sn0 value="${esc(S.step0no||"")}" placeholder="Step0" title="Eget nummer/navn – tomt = automatisk"><textarea class="ml" rows="1" id="step0" data-s0 placeholder="Navn" title="Enter = ny linje">${esc(S.step0||"")}</textarea><span></span></div>`;t.forEach((t,n)=>{const a=S.trans.indexOf(t);e+=`<div class="tr"><input class="kno tr-k" type="text" id="tn${a}" data-tn="${a}" value="${esc(t.tno||"")}" placeholder="Tran${n+(S.z0?0:1)}" title="Eget nummer/navn – tomt = automatisk"><textarea class="ml" rows="1" id="tc${a}" data-tc="${a}" placeholder="" title="Enter = ny linje">${esc(t.cond)}</textarea><input type="number" id="tb${a}" min="1" max="${S.cols-1}" value="${t.b}" data-tb="${a}" title="Tidsfelt"><button class="ib del" data-tdel="${a}" title="Slet transition">×</button></div>`,e+=`<div class="st"><input class="kno st-k" type="text" id="sn${a}" data-sn="${a}" value="${esc(t.sno||"")}" placeholder="Step${n+1}" title="Eget nummer/navn – tomt = automatisk"><textarea class="ml" rows="1" id="ts${a}" data-ts="${a}" placeholder="" title="Enter = ny linje">${esc(t.step)}</textarea><span></span></div>`}),$("seq").innerHTML=e,growAll()}function renderAll(){$("title").value=S.title||"",$("cols").value=S.cols,tagList("i"),tagList("o"),seqList(),drawDiagram()}function addTag(t,e){listOf(t).push({name:e,cells:blank(S.cols)})}$("sheet").addEventListener("pointerdown",t=>{const e=t.target.closest(".hit"),n=t.target.closest(".bhit");if(n){snap();const t=+n.dataset.b,e=S.trans.findIndex(e=>e.b===t);if(e>=0)S.trans.splice(e,1);else{if(0===t||t===S.cols)return toast("En transition skal ligge inde i diagrammet"),void unsnap();S.trans.push({b:t,cond:"",step:""})}return void renderAll()}if(!e)return;t.preventDefault(),snap();const a=e.dataset.k,s=+e.dataset.r,i=+e.dataset.c;paint={k:a,r:s,c:i,v:!listOf(a)[s].cells[i]},listOf(a)[s].cells[i]=paint.v,drawDiagram()}),window.addEventListener("pointermove",t=>{paint&&applyAt(document.elementFromPoint(t.clientX,t.clientY))}),window.addEventListener("pointerup",()=>{paint=null}),window.addEventListener("pointercancel",()=>{paint=null}),document.addEventListener("focusin",t=>{t.target.matches("aside input,aside textarea.ml")&&snap()}),document.addEventListener("input",t=>{const e=t.target,n=e.dataset;if("title"===e.id)S.title=e.value;else if(n.k&&void 0!==n.i&&"text"===e.type)listOf(n.k)[+n.i].name=e.value;else if("s0"in n)S.step0=e.value;else if(void 0!==n.tc)S.trans[+n.tc].cond=e.value;else if(void 0!==n.ts)S.trans[+n.ts].step=e.value;else{if(void 0===n.tb)return;{const t=parseInt(e.value);if(!(t>0&&t<S.cols)||S.trans.some((e,a)=>a!=n.tb&&e.b===t))return;S.trans[+n.tb].b=t}}drawDiagram()}),document.addEventListener("change",t=>{const e=t.target;if("cols"===e.id){const t=Math.max(4,Math.min(200,parseInt(e.value)||S.cols));snap(),[...S.inputs,...S.outputs].forEach(e=>{for(;e.cells.length<t;)e.cells.push(!1)}),S.cols=t,renderAll()}else void 0!==e.dataset.tb&&renderAll()}),document.addEventListener("keydown",t=>{if((t.ctrlKey||t.metaKey)&&!t.altKey&&("z"===t.key.toLowerCase()||"y"===t.key.toLowerCase())&&!t.target.matches("textarea:not(.ml)"))return t.preventDefault(),t.target.matches("input,textarea")&&t.target.blur(),void("y"===t.key.toLowerCase()||t.shiftKey?redo():undo());if("Enter"===t.key&&t.target.matches(".tag input")){const e=t.target.dataset.k,n=+t.target.dataset.i;n===listOf(e).length-1&&(snap(),addTag(e,""),tagList(e),drawDiagram());const a=$(e+"name"+(n+1));a&&a.focus()}"Escape"===t.key&&document.querySelectorAll(".modal").forEach(t=>t.hidden=!0)}),document.addEventListener("click",t=>{const e=t.target.closest("button");if(!e)return;const n=e.dataset;if(n.mv){snap();const t=listOf(n.k),e=+n.i,a=e+ +n.mv;if(a<0||a>=t.length)return void unsnap();[t[e],t[a]]=[t[a],t[e]],tagList(n.k),drawDiagram()}else if("del"in n)snap(),listOf(n.k).splice(+n.i,1),tagList(n.k),drawDiagram();else if(void 0!==n.tdel)snap(),S.trans.splice(+n.tdel,1),renderAll();else if(n.paste){const t=$("in"===n.paste?"pasteIn":"pasteOut");t.hidden=!t.hidden,t.hidden||t.querySelector("textarea").focus()}else if(n.dopaste){const t="in"===n.dopaste?"i":"o",e=$("in"===n.dopaste?"pasteInTxt":"pasteOutTxt"),a=e.value.split(/\r?\n/).map(t=>t.trim().split(/[\t;,]|\s{2,}/)[0].trim()).filter(Boolean);if(!a.length)return void toast("Ingen tags fundet i teksten");snap(),a.forEach(e=>addTag(t,e)),e.value="",e.closest(".paste").hidden=!0,tagList(t),drawDiagram(),toast(`${a.length} tags tilføjet`)}else"close"in n&&(e.closest(".modal").hidden=!0)}),$("addIn").onclick=()=>{snap(),addTag("i",""),tagList("i"),drawDiagram(),$("iname"+(S.inputs.length-1)).focus()},$("addOut").onclick=()=>{snap(),addTag("o",""),tagList("o"),drawDiagram(),$("oname"+(S.outputs.length-1)).focus()},$("undo").onclick=undo,$("redo").onclick=redo,$("clearSig").onclick=()=>{snap(),[...S.inputs,...S.outputs].forEach(t=>t.cells=blank(S.cols)),drawDiagram(),toast("Signaler ryddet – Fortryd henter dem tilbage")};let pngBlob=null,pngUrl=null;function makePng(t){const e=svgString(!0),n=layout(),a=new Image,s=Math.max(1,Math.min(4,Math.sqrt(9e7/(n.W*n.H)),16e3/Math.max(n.W,n.H)));a.onload=()=>{const e=document.createElement("canvas");e.width=n.W*s,e.height=n.H*s;const i=e.getContext("2d");i.scale(s,s),i.drawImage(a,0,0),e.toBlob(e=>{pngBlob=e,pngUrl&&URL.revokeObjectURL(pngUrl),pngUrl=URL.createObjectURL(e),t(e)},"image/png")},a.onerror=()=>toast("Billedet kunne ikke laves"),a.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(e)}$("export").onclick=()=>makePng(()=>{$("pngImg").src=pngUrl,$("mImg").hidden=!1}),$("dlNow").onclick=()=>makePng(t=>saveFile(fname("png"),t)),$("copyImg").onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({"image/png":pngBlob})]),toast("Billede kopieret – sæt ind med Ctrl+V")}catch(t){toast("Kopiering mislykkedes – brug Gem PNG i stedet")}};let dl=null;try{window.claude?.use&&window.claude.use("downloads").then(t=>{dl=t}).catch(()=>{})}catch(t){}const fname=t=>(S.title||"funktionsdiagram").replace(/[^\w\-æøåÆØÅ ]/g,"").trim()+"."+t;function toB64(t){return new Promise(e=>{const n=t instanceof Blob?t:new Blob([t]),a=new FileReader;a.onload=()=>e(String(a.result).split(",")[1]||""),a.readAsDataURL(n)})}async function saveFile(t,e){if(window.plcSaveFile)try{const n=await window.plcSaveFile(t,await toB64(e));n&&toast("Gemt: "+n)}catch(t){toast("Kunne ikke gemme: "+t)}else{if(dl)try{return await dl.save({filename:t,data:e}),void toast("Gemt")}catch(t){if(t&&"declined"===t.code)return}if(!window.claude){const n=URL.createObjectURL(e instanceof Blob?e:new Blob([e])),a=document.createElement("a");return a.href=n,a.download=t,document.body.appendChild(a),a.click(),a.remove(),void setTimeout(()=>URL.revokeObjectURL(n),4e3)}toast("Download virker ikke her – højreklik på billedet eller brug Kopier")}}$("dlImg").onclick=()=>saveFile(fname("png"),pngBlob);const saveSvg=()=>saveFile(fname("svg"),new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+svgString(!0)],{type:"image/svg+xml"}));function toast(t){document.querySelectorAll(".toast").forEach(t=>t.remove());const e=document.createElement("div");e.className="toast",e.textContent=t,document.body.appendChild(e),setTimeout(()=>e.remove(),2600)}$("project").onclick=()=>{$("projTxt").value=JSON.stringify(S),$("mProj").hidden=!1},$("projCopy").onclick=async()=>{const t=$("projTxt");try{await navigator.clipboard.writeText(t.value),toast("Kopieret")}catch(e){t.focus(),t.select(),toast("Markeret – tryk Ctrl+C")}},$("projDl").onclick=()=>saveFile(fname("json"),JSON.stringify(S,null,1)),$("projOpen").onclick=async()=>{if(window.plcOpenFile)try{const t=await window.plcOpenFile();if(!t)return;const e=JSON.parse(t);if(!valid(e))throw 0;snap(),S=e,renderAll(),$("mProj").hidden=!0,toast("Projekt åbnet")}catch(t){toast("Filen er ikke et gyldigt projekt")}else toast("Åbn fil virker kun i programmet – brug Åbn fra tekst")},$("projLoad").onclick=()=>{try{const t=JSON.parse($("projTxt").value);if(!valid(t))throw 0;snap(),S=t,renderAll(),$("mProj").hidden=!0,toast("Projekt åbnet")}catch(t){toast("Teksten er ikke et gyldigt projekt")}},$("projNew").onclick=()=>{snap(),S=clean(),renderAll(),$("mProj").hidden=!0,toast("Nyt diagram – Fortryd henter det gamle")},document.querySelectorAll(".modal").forEach(t=>t.addEventListener("click",e=>{e.target===t&&(t.hidden=!0)})),renderAll();
 
 ;function grow(t){if(!t.offsetParent)return;t.style.height="auto";t.style.height=t.scrollHeight+2+"px"}function growAll(){document.querySelectorAll("textarea.ml").forEach(grow)}document.addEventListener("input",t=>{t.target.matches("textarea.ml")&&grow(t.target)}),window.addEventListener("resize",growAll),growAll();
 </script>
@@ -231,7 +231,7 @@ const KEY="plc-funktionsdiagram-v1",C={paper:"#ffffff",grid:"#e2e6ec",gridMajor:
 <script>
 /* Auto-opdel: alle steps får samme bredde. Signalerne i hvert step strækkes/presses med, så indholdet følger sit step. */
 (function(){
-  const vis=()=>S.trans.filter(t=>t.b>0&&t.b<S.cols).sort((a,b)=>a.b-b.b);
+  const vis=()=>S.trans.filter(t=>trOn(t)).sort((a,b)=>a.b-b.b);
   const btn=document.createElement('button');btn.type='button';btn.className='b';btn.id='autoBtn';btn.textContent='⇔ Auto-opdel tidsfelter';btn.style.width='100%';
   $('seq').after(btn);
   function upd(){const n=+$('autoN').value,k=+$('autoK').value,have=vis().length+1;
@@ -243,7 +243,7 @@ const KEY="plc-funktionsdiagram-v1",C={paper:"#ffffff",grid:"#e2e6ec",gridMajor:
     upd();$('mAuto').hidden=false;setTimeout(()=>$('autoN').focus(),0)};
   $('autoN').oninput=upd;$('autoK').oninput=upd;
   $('autoGo').onclick=()=>{
-    const N=Math.round(+$('autoN').value),K=Math.round(+$('autoK').value),tr=vis(),old=[0,...tr.map(t=>t.b),S.cols];
+    const N=Math.round(+$('autoN').value),K=Math.round(+$('autoK').value),rt=S.ret?vis().find(t=>t.b===S.cols):null,tr=vis().filter(t=>t!==rt),old=[0,...tr.map(t=>t.b),S.cols];
     if(N<tr.length+1||N*K>200||N<2||K<2)return;
     snap();
     const cols=N*K;
@@ -254,9 +254,10 @@ const KEY="plc-funktionsdiagram-v1",C={paper:"#ffffff",grid:"#e2e6ec",gridMajor:
         out.push(v)}
       return out};
     [...S.inputs,...S.outputs].forEach(r=>{r.cells=remap(r.cells||[])});
-    const dropped=S.trans.length-tr.length;
+    const dropped=S.trans.length-tr.length-(rt?1:0);
     S.trans=tr.map((t,i)=>Object.assign(t,{b:(i+1)*K}));
     for(let i=tr.length;i<N-1;i++)S.trans.push({b:(i+1)*K,cond:'',step:''});
+    if(rt){rt.b=cols;S.trans.push(rt)}   // retur til Step0 bliver ved enden
     S.cols=cols;$('mAuto').hidden=true;renderAll();
     toast(`Opdelt i ${N} steps à ${K} felter`+(dropped>0?` (${dropped} skjulte transitioner fjernet)`:'')+' – Fortryd går tilbage');
   };
@@ -391,18 +392,17 @@ const KEY="plc-funktionsdiagram-v1",C={paper:"#ffffff",grid:"#e2e6ec",gridMajor:
 <script>
 /* Indsæt et step midt i sekvensen – alt bagefter rykker til højre (transitioner + signaler) */
 (function(){
-  const sorted=()=>S.trans.filter(t=>t.b>0&&t.b<S.cols).sort((a,b)=>a.b-b.b);
+  const sorted=()=>S.trans.filter(t=>trOn(t)).sort((a,b)=>a.b-b.b);
   const stepName=k=>{const st=sorted();return k===0?lbl('Step',S.step0no,0):lbl('Step',st[k-1].sno,k)};
   function insertAfter(k){
     const st=sorted();if(k<0||k>st.length)return;
     const start=k===0?0:st[k-1].b,end=k<st.length?st[k].b:S.cols;
     const lastStart=st.length?st[st.length-1].b:0,room=S.cols-lastStart;   // bredden af det sidste step (løber til kanten)
     let x,W,grow=false;
-    if(k===st.length){                       // nyt step til sidst: del det sidste step i to – diagrammet bliver ikke længere
+    if(k===st.length){                       // nyt step til sidst
       const Wp=Math.max(1,Math.min(20,st.length?st[st.length-1].b-(st.length>1?st[st.length-2].b:0):5));   // samme bredde som stepet før (5 hvis det er det første)
-      if(room>Wp){x=lastStart+Wp;W=0}
-      else if(room>=2){x=start+Math.ceil(room/2);W=0}
-      else{x=S.cols;W=Wp;grow=true}
+      if(room>=2*Wp){x=lastStart+Wp;W=0}      // der er plads til to hele steps – læg den indenfor
+      else{x=S.cols;W=Wp;grow=true}             // ellers: diagrammet bliver længere med samme bredde som stepet før
     }else{                                   // nyt step i midten: resten rykker til højre, og det sidste step bliver kortere
       x=end;W=Math.max(1,Math.min(20,end-start||5));
       if(room-1>=1)W=Math.min(W,room-1);else grow=true;
@@ -460,7 +460,7 @@ body.trdrag,body.trdrag *{cursor:ew-resize!important;user-select:none!important}
 <script>
 /* × ved det sidste step: sletter stepet og transitionen ind til det – og gør diagrammet så meget kortere */
 (function(){
-  const sorted=()=>S.trans.filter(t=>t.b>0&&t.b<S.cols).sort((a,b)=>a.b-b.b);
+  const sorted=()=>S.trans.filter(t=>trOn(t)).sort((a,b)=>a.b-b.b);
   const base=seqList;seqList=function(){base();
     const st=sorted(),rows=document.querySelectorAll('#seq .st');if(!st.length||!rows.length)return;
     const last=rows[rows.length-1],sp=[...last.children].find(c=>c.tagName==='SPAN');if(!sp)return;
@@ -477,12 +477,12 @@ body.trdrag,body.trdrag *{cursor:ew-resize!important;user-select:none!important}
 /* Træk en transition frit: tag fat i den øverst (ved TranX) eller på den røde streg. Kun den flytter sig. */
 (function(){
   const sh=$('sheet');let d=null;
-  const vis=()=>S.trans.filter(t=>t.b>0&&t.b<S.cols).sort((a,b)=>a.b-b.b);
+  const vis=()=>S.trans.filter(t=>trOn(t)).sort((a,b)=>a.b-b.b);
   const mainSvg=()=>sh.querySelector('.stk > svg')||sh.querySelector('svg');   // tegningen tegnes om under træk – find den hver gang
   function svgX(svg,clientX){if(!svg||!svg.isConnected)svg=mainSvg();const r=svg.getBoundingClientRect(),L=layout();return (clientX-r.left)*(L.W/r.width)}
   function near(e){                                       // transition under musen?
     const bh=e.target.closest&&e.target.closest('.bhit');
-    if(bh){const t=S.trans.find(x=>x.b===+bh.dataset.b&&x.b>0&&x.b<S.cols);return t?{t,head:true,svg:bh.closest('svg')}:null}
+    if(bh){const t=S.trans.find(x=>x.b===+bh.dataset.b&&trOn(x));return t?{t,head:true,svg:bh.closest('svg')}:null}
     const h=e.target.closest&&e.target.closest('.hit');if(!h)return null;
     const svg=h.closest('svg'),x=svgX(svg,e.clientX);
     const t=vis().find(t=>Math.abs(x-(G.LW+t.b*G.CW))<=4);return t?{t,head:false,svg}:null;
@@ -503,7 +503,7 @@ body.trdrag,body.trdrag *{cursor:ew-resize!important;user-select:none!important}
   });
   function end(cancel){if(!d)return;const dd=d;d=null;document.body.classList.remove('trdrag');
     if(dd.moved){if(cancel){dd.t.b=dd.b0}renderAll();return}
-    if(dd.head){snap();S.trans.splice(S.trans.indexOf(dd.t),1);renderAll()}   // et klik uden træk fjerner transitionen som før
+    if(dd.head){const tt=dd.t;clearTimeout(window.__plcHdT);window.__plcHdT=setTimeout(()=>{if(!S.trans.includes(tt))return;if(S.ret&&tt.b===S.cols){toast('Det er retur-transitionen – slå "Retur til Step0" fra for at fjerne den');return}snap();S.trans.splice(S.trans.indexOf(tt),1);renderAll()},280)}   // et klik uden træk fjerner transitionen som før
   }
   window.addEventListener('pointerup',()=>end(false));window.addEventListener('pointercancel',()=>end(true));
   window.addEventListener('blur',()=>end(true));
@@ -521,3 +521,153 @@ body.trdrag,body.trdrag *{cursor:ew-resize!important;user-select:none!important}
 })();
 </script>
 <style>.iirow.two{gap:6px}.impbar{margin-top:4px}</style>
+
+<style>
+/* v3.6: "felter" ved hvert step i stedet for tidsfelt ved hver transition */
+.seq .tr>input[type=number]{display:none!important}
+.seq .tr::after{content:none!important}
+.seq .tr{grid-template-columns:80px minmax(0,1fr) auto!important;grid-template-areas:"k lab x" "c c c"!important}
+.seq .st>span{display:flex;align-items:center;gap:3px}
+.seq .st .swl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.seq .st input.sw{width:48px;padding:3px 4px;font-size:12px;text-align:right}
+.retchk{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:13px;cursor:pointer;user-select:none}
+.retchk input{margin:0}
+.ined{position:fixed;z-index:9999;min-width:180px;max-width:340px;font:14px Tahoma,Verdana,sans-serif;padding:5px 7px;border:2px solid #1736b8;background:#fff;color:#111;box-shadow:0 3px 10px rgba(0,0,0,.3);resize:none;line-height:1.35}
+</style>
+<script>
+/* v3.6: retur til Step0, bredde (felter) pr. step, Shift+træk, dobbeltklik-redigering */
+(function(){
+  const vis=()=>S.trans.filter(t=>trOn(t)).sort((a,b)=>a.b-b.b);
+  const rows=()=>[...S.inputs,...S.outputs];
+  // Hold retur-transitionen ved enden af diagrammet
+  function fixRet(){
+    if(!S.ret)return;
+    const v=S.trans.filter(t=>t.b>0).sort((a,b)=>a.b-b.b);
+    if(!v.length){S.trans.push({b:S.cols,cond:'',step:''});return}
+    const last=v[v.length-1],prev=v.length>1?v[v.length-2].b:0;
+    if(last.b!==S.cols&&S.cols>prev)last.b=S.cols;
+  }
+  window.__plcFixRet=fixRet;
+  const _svg=svgString;svgString=function(x){fixRet();return _svg(x)};
+  // bredde på step k (region mellem transition k-1 og k)
+  function regions(){const v=vis();return [0,...v.map(t=>t.b),S.cols]}
+  function setWidth(k,w,quiet){
+    const d=regions();if(k<0||k>=d.length-1)return false;
+    const old=d[k+1]-d[k];w=Math.max(1,Math.round(w));const delta=w-old;if(!delta)return false;
+    if(S.cols+delta>200){if(!quiet)toast('Diagrammet kan ikke blive længere end 200 tidsfelter');return false}
+    const x=d[k+1];
+    S.trans.forEach(t=>{if(t.b>0&&t.b>=x)t.b+=delta});
+    rows().forEach(r=>{const c=r.cells;while(c.length<S.cols)c.push(false);c.length=S.cols;
+      if(delta>0)c.splice(x,0,...Array(delta).fill(!!c[x-1]));   // et signal, der er tændt sidst i stepet, følger med
+      else c.splice(x+delta,-delta)});
+    S.cols+=delta;return true;
+  }
+  window.__plcSetWidth=setWidth;
+  // Panelet: felter ved hvert step, skjul "stepet" efter retur-transitionen
+  const base=seqList;seqList=function(){base();
+    const d=regions(),st=[...document.querySelectorAll('#seq .st')];
+    st.forEach((el,k)=>{
+      const sp=[...el.children].find(c=>c.tagName==='SPAN');if(!sp)return;
+      const w=d[k+1]-d[k];
+      if(S.ret&&k===st.length-1){el.style.display='none';const a=el.nextElementSibling;if(a&&a.classList.contains('addrow'))a.style.display='none';return}
+      const box=document.createElement('span');box.className='swbox';box.style.cssText='display:flex;align-items:center;gap:3px';
+      box.innerHTML=`<span class="swl">felter</span><input type="number" class="sw" min="1" max="200" value="${w}" data-sw="${k}" title="Antal tidsfelter i dette step – alt efter det rykker med">`;
+      sp.prepend(box);
+    });
+    if(S.ret){const v=vis(),rt=v[v.length-1];if(rt&&rt.b===S.cols){const tn=$('tn'+S.trans.indexOf(rt)),row=tn&&tn.closest('.tr'),x=row&&row.querySelector('[data-tdel]');
+      if(x)x.style.visibility='hidden';if(row)row.title='Retur til Step0 – slå fluebenet fra for at fjerne den'}}
+    // × (slet sidste step) skal sidde på det sidste rigtige step, når retur er slået til
+    if(S.ret){const del=document.querySelector('#seq [data-delst]'),v=vis();const lastReal=st[st.length-2];
+      if(del){if(v.length>=2&&lastReal){[...lastReal.children].find(c=>c.tagName==='SPAN').append(del)}else del.remove()}}
+  };
+  document.addEventListener('change',e=>{const t=e.target;if(t.dataset.sw===undefined)return;
+    const k=+t.dataset.sw,w=parseInt(t.value);if(!(w>=1)){renderAll();return}
+    snap();if(!setWidth(k,w)){unsnap();renderAll();return}renderAll();
+    toast('Stepet er nu '+w+' felter – resten er rykket med. Fortryd går tilbage')});
+  // × ved sidste step, når retur er slået til
+  $('seq').addEventListener('click',e=>{if(!S.ret||!e.target.closest('[data-delst]'))return;
+    e.stopImmediatePropagation();const v=vis();if(v.length<2)return;
+    const t2=v[v.length-2],rt=v[v.length-1],cut=S.cols-t2.b;
+    snap();S.trans.splice(S.trans.indexOf(t2),1);S.cols=t2.b;rt.b=S.cols;rows().forEach(r=>{r.cells=r.cells.slice(0,S.cols)});
+    renderAll();toast(`Sidste step slettet – diagrammet er ${cut} tidsfelt${cut===1?'':'er'} kortere. Fortryd går tilbage`)},true);
+  // Flueben: retur til Step0
+  const ii=document.querySelector('.iirow.two');
+  const lab=document.createElement('label');lab.className='retchk';lab.title='Den sidste transition går tilbage til Step0 (som i SFC) – diagrammet slutter ved den';
+  lab.innerHTML='<input type="checkbox" id="retChk"> Sidste transition = retur til Step0';
+  if(ii)ii.after(lab);
+  $('retChk').addEventListener('change',e=>{
+    snap();const v=vis();
+    if(e.target.checked){
+      S.ret=true;
+      if(!v.length){S.trans.push({b:S.cols,cond:'',step:''});renderAll();toast('Retur til Step0 slået til – Fortryd går tilbage');return}
+      const last=v[v.length-1],cut=S.cols-last.b;S.cols=last.b;rows().forEach(r=>{r.cells=r.cells.slice(0,S.cols)});
+      renderAll();toast('Retur til Step0 slået til'+(cut?` – det tomme step til sidst er fjernet (${cut} felter)`:'')+'. Fortryd går tilbage');
+    }else{
+      const Wp=v.length?Math.max(1,v[v.length-1].b-(v.length>1?v[v.length-2].b:0)):5;
+      S.ret=false;
+      if(S.cols+Wp<=200){rows().forEach(r=>{while(r.cells.length<S.cols)r.cells.push(false);r.cells.length=S.cols;for(let i=0;i<Wp;i++)r.cells.push(false)});S.cols+=Wp}
+      renderAll();toast('Retur til Step0 slået fra – der er et step efter den sidste transition igen. Fortryd går tilbage');
+    }});
+  const _ra=renderAll;renderAll=function(){fixRet();_ra();const c=$('retChk');if(c)c.checked=!!S.ret};
+  // Shift + træk i en transition: alle efter den rykker med (kun stepet før ændrer bredde)
+  const sh=$('sheet');let sd=null;
+  const mainSvg=()=>sh.querySelector('.stk > svg')||sh.querySelector('svg');
+  function sx(svg,cx){if(!svg||!svg.isConnected)svg=mainSvg();const r=svg.getBoundingClientRect(),L=layout();return (cx-r.left)*(L.W/r.width)}
+  function nearT(e){
+    const bh=e.target.closest&&e.target.closest('.bhit');
+    if(bh){const t=vis().find(x=>x.b===+bh.dataset.b);return t?{t,svg:bh.closest('svg')}:null}
+    const h=e.target.closest&&e.target.closest('.hit');if(!h)return null;
+    const svg=h.closest('svg'),x=sx(svg,e.clientX);const t=vis().find(t=>Math.abs(x-(G.LW+t.b*G.CW))<=4);return t?{t,svg}:null}
+  window.addEventListener('pointerdown',e=>{
+    if(e.button!==0||!e.target.closest||!e.target.closest('#sheet'))return;
+    const n=nearT(e);
+    if(n&&S.ret&&n.t.b===S.cols&&!e.shiftKey){e.stopPropagation();e.preventDefault();return}   // retur-transitionen bliver ved enden
+    if(n&&e.shiftKey){e.stopPropagation();e.preventDefault();
+      const v=vis(),k=v.indexOf(n.t);sd={k,base:JSON.stringify(S),w0:n.t.b-(k>0?v[k-1].b:0),x0:e.clientX,sx0:sx(n.svg,e.clientX),svg:n.svg,moved:false};return}
+    // tomt sted i overskriften: vent lidt med at sætte en transition, så et dobbeltklik kan redigere teksten i stedet
+    const bh=e.target.closest('.bhit');
+    if(bh&&!n){e.stopPropagation();e.preventDefault();const b=+bh.dataset.b;clearTimeout(window.__plcAddT);
+      if(e.detail>1)return;
+      window.__plcAddT=setTimeout(()=>{if(b<=0||b>=S.cols){toast('En transition skal ligge inde i diagrammet');return}
+        if(S.trans.some(t=>t.b===b))return;snap();S.trans.push({b,cond:'',step:''});renderAll()},280)}
+  },true);
+  window.addEventListener('pointermove',e=>{if(!sd)return;
+    if(!sd.moved&&Math.abs(e.clientX-sd.x0)<4)return;
+    if(!sd.moved){sd.moved=true;snap();document.body.classList.add('trdrag')}
+    const dw=Math.round((sx(sd.svg,e.clientX)-sd.sx0)/G.CW),w=Math.max(1,sd.w0+dw);
+    S=JSON.parse(sd.base);setWidth(sd.k,w,true);drawDiagram()});
+  function sEnd(){if(!sd)return;const m=sd.moved;sd=null;document.body.classList.remove('trdrag');if(m)renderAll()}
+  window.addEventListener('pointerup',sEnd);window.addEventListener('pointercancel',sEnd);
+  // Dobbeltklik på teksten ved et step eller en transition: rediger den direkte i tegningen
+  function editAt(e){
+    const svg=e.target.closest&&e.target.closest('#sheet svg');if(!svg)return;
+    const L=layout(),r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*(L.W/r.width),y=(e.clientY-r.top)*(L.H/r.height);
+    if(y<L.transY-6||y>L.secIn)return;
+    clearTimeout(window.__plcAddT);clearTimeout(window.__plcHdT);
+    const v=vis();let tgt=null;
+    const ed=e.target.closest('[data-ed]');
+    if(ed){const k=ed.dataset.ed;tgt=k[0]==='t'?{t:S.trans[+k.slice(1)]}:{s:+k.slice(1)}}
+    else{const t=v.find(t=>Math.abs(x-(G.LW+t.b*G.CW))<=G.CW/2&&y<L.stepY-4);
+      if(t)tgt={t};else{const col=(x-G.LW)/G.CW;if(col<0||col>S.cols)return;const s=v.filter(t=>t.b<=col).length;if(S.ret&&s>=v.length)return;tgt={s}}}
+    if(!tgt||(tgt.t===undefined&&tgt.s===undefined)||(tgt.t!==undefined&&!tgt.t))return;
+    const get=()=>tgt.t?tgt.t.cond||'':(tgt.s===0?S.step0||'':(v[tgt.s-1]&&v[tgt.s-1].step)||'');
+    const put=val=>{if(tgt.t)tgt.t.cond=val;else if(tgt.s===0)S.step0=val;else if(v[tgt.s-1])v[tgt.s-1].step=val};
+    open(e.clientX,e.clientY,get(),put);
+  }
+  function open(cx,cy,val,put){
+    const ta=document.createElement('textarea');ta.className='ined';ta.value=val;ta.rows=Math.max(1,val.split('\n').length);
+    ta.title='Enter = ny linje · klik udenfor = gem · Esc = fortryd';
+    document.body.appendChild(ta);
+    ta.style.left=Math.max(4,Math.min(cx-90,innerWidth-ta.offsetWidth-8))+'px';ta.style.top=Math.max(4,Math.min(cy-14,innerHeight-ta.offsetHeight-8))+'px';
+    ta.focus();ta.select();let done=false;
+    const fin=ok=>{if(done)return;done=true;const nv=ta.value.replace(/\s+$/,'');ta.remove();
+      if(ok&&nv!==val){snap();put(nv);renderAll()}};
+    ta.addEventListener('input',()=>{ta.rows=Math.max(1,ta.value.split('\n').length)});
+    ta.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Escape'){ev.preventDefault();fin(false)}});
+    ta.addEventListener('blur',()=>fin(true));
+  }
+  sh.addEventListener('dblclick',e=>{e.preventDefault();editAt(e)});
+  window.__plcEditAt=editAt;
+  renderAll();
+})();
+</script>
