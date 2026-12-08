@@ -43,7 +43,7 @@
 
 <section class="card">
 <h2><span class="sw" style="background:var(--tran)"></span>Steps &amp; transitioner</h2>
-<p class="hint">Klik i det øverste felt af diagrammet for at sætte en transition. Feltet til højre er tidsfeltet.</p>
+<p class="hint">Klik i det øverste felt af diagrammet for at sætte en transition (klik på den igen for at fjerne den). Træk en transition til siden for at flytte den – de andre bliver stående. Feltet til højre er tidsfeltet.</p>
 <p class="hint">Har du glemt et step? Tryk + ud for et step (eller højreklik i diagrammet) for at indsætte et nyt step efter det. Alt bagefter rykker til højre, og signalerne følger med.</p>
 <div class="seq" id="seq"></div>
 </section>
@@ -156,11 +156,11 @@ const KEY="plc-funktionsdiagram-v1",C={paper:"#ffffff",grid:"#e2e6ec",gridMajor:
     $('mImp').dataset.cache=JSON.stringify(d);
   }
   function open(){draw();$('mImp').hidden=false}
-  (function(){const card=$('addIn')&&$('addIn').closest('.card');if(!card)return;
+  (function(){const card=$('title')&&$('title').closest('.card');if(!card)return;
     const bar=document.createElement('div');bar.className='impbar';
     bar.dataset.ii='⟳ opdaterer inputs og outputs med det nuværende styrestrømsskema. Du ser først en liste over ændringerne – nye navne på samme klemme, nye klemmer og klemmer, der er fjernet – og vælger selv, hvad der skal med. Tidsdiagrammet bevares, og Ctrl+Z fortryder.';
-    bar.innerHTML='<button class="b btn-imp" type="button" id="impOpen">⇩ Importér fra styrestrømsskema</button><button class="b" type="button" id="syncOpen" title="Opdatér med nuværende styrestrømsskema" aria-label="Opdatér med nuværende styrestrømsskema">⟳</button>';
-    card.before(bar);$('impOpen').onclick=open;$('syncOpen').onclick=()=>window.__plcSync&&window.__plcSync();})();
+    bar.innerHTML='<button class="b btn-imp" type="button" id="impOpen" title="Importér inputs og outputs fra styrestrømsskemaet">⇩ Importér fra styrestrøm</button><button class="b" type="button" id="syncOpen" title="Opdatér med nuværende styrestrømsskema" aria-label="Opdatér med nuværende styrestrømsskema">⟳</button>';
+    card.appendChild(bar);/* nederst i Diagram-panelet (v3.4) */$('impOpen').onclick=open;$('syncOpen').onclick=()=>window.__plcSync&&window.__plcSync();})();
   $('impSplit').onchange=draw;
   $('impAll').onclick=()=>document.querySelectorAll('#mImp .implist input').forEach(c=>c.checked=true);
   $('impNone').onclick=()=>document.querySelectorAll('#mImp .implist input').forEach(c=>c.checked=false);
@@ -437,3 +437,72 @@ const KEY="plc-funktionsdiagram-v1",C={paper:"#ffffff",grid:"#e2e6ec",gridMajor:
   renderAll();
 })();
 </script>
+<style>
+.seq .st .delst{width:22px;height:22px;padding:0;border:1px solid transparent;border-radius:2px;background:none;color:#555;font:15px/1 "Segoe UI",sans-serif;cursor:pointer}
+.seq .st .delst:hover{border-color:#c33;background:#fde8e8;color:#c00}
+body.trdrag,body.trdrag *{cursor:ew-resize!important;user-select:none!important}
+</style>
+<script>
+/* × ved det sidste step: sletter stepet og transitionen ind til det – og gør diagrammet så meget kortere */
+(function(){
+  const sorted=()=>S.trans.filter(t=>t.b>0&&t.b<S.cols).sort((a,b)=>a.b-b.b);
+  const base=seqList;seqList=function(){base();
+    const st=sorted(),rows=document.querySelectorAll('#seq .st');if(!st.length||!rows.length)return;
+    const last=rows[rows.length-1],sp=[...last.children].find(c=>c.tagName==='SPAN');if(!sp)return;
+    sp.innerHTML=`<button class="delst" type="button" data-delst title="Slet det sidste step (og transitionen ind til det) – diagrammet bliver tilsvarende kortere" aria-label="Slet sidste step">×</button>`};
+  $('seq').addEventListener('click',e=>{if(!e.target.closest('[data-delst]'))return;
+    const st=sorted();if(!st.length)return;const t=st[st.length-1],cut=S.cols-t.b;
+    snap();S.trans.splice(S.trans.indexOf(t),1);
+    S.trans=S.trans.filter(x=>x.b<t.b||x.b<=0);                       // usynlige transitioner bagved forsvinder også
+    S.cols=t.b;[...S.inputs,...S.outputs].forEach(r=>{r.cells=r.cells.slice(0,S.cols)});
+    renderAll();toast(`Sidste step slettet – diagrammet er ${cut} tidsfelt${cut===1?'':'er'} kortere. Fortryd går tilbage`)});
+  renderAll();
+})();
+
+/* Træk en transition frit: tag fat i den øverst (ved TranX) eller på den røde streg. Kun den flytter sig. */
+(function(){
+  const sh=$('sheet');let d=null;
+  const vis=()=>S.trans.filter(t=>t.b>0&&t.b<S.cols).sort((a,b)=>a.b-b.b);
+  const mainSvg=()=>sh.querySelector('.stk > svg')||sh.querySelector('svg');   // tegningen tegnes om under træk – find den hver gang
+  function svgX(svg,clientX){if(!svg||!svg.isConnected)svg=mainSvg();const r=svg.getBoundingClientRect(),L=layout();return (clientX-r.left)*(L.W/r.width)}
+  function near(e){                                       // transition under musen?
+    const bh=e.target.closest&&e.target.closest('.bhit');
+    if(bh){const t=S.trans.find(x=>x.b===+bh.dataset.b&&x.b>0&&x.b<S.cols);return t?{t,head:true,svg:bh.closest('svg')}:null}
+    const h=e.target.closest&&e.target.closest('.hit');if(!h)return null;
+    const svg=h.closest('svg'),x=svgX(svg,e.clientX);
+    const t=vis().find(t=>Math.abs(x-(G.LW+t.b*G.CW))<=4);return t?{t,head:false,svg}:null;
+  }
+  sh.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;const n=near(e);if(!n)return;
+    e.stopImmediatePropagation();e.preventDefault();
+    const v=vis(),k=v.indexOf(n.t);
+    d={t:n.t,head:n.head,svg:n.svg,x0:e.clientX,sx0:svgX(n.svg,e.clientX),b0:n.t.b,moved:false,
+       lo:k>0?v[k-1].b+1:1,hi:k<v.length-1?v[k+1].b-1:S.cols-1};
+  },true);
+  window.addEventListener('pointermove',e=>{
+    if(!d){const n=e.target.closest&&e.target.closest('#sheet')?near(e):null;sh.style.cursor=n?'ew-resize':'';return}
+    if(!d.moved&&Math.abs(e.clientX-d.x0)<4)return;
+    const nb=Math.max(d.lo,Math.min(d.hi,d.b0+Math.round((svgX(d.svg,e.clientX)-d.sx0)/G.CW)));   // relativt til hvor man tog fat
+    if(!d.moved){d.moved=true;snap();document.body.classList.add('trdrag')}
+    if(nb!==d.t.b){d.t.b=nb;drawDiagram()}
+  });
+  function end(cancel){if(!d)return;const dd=d;d=null;document.body.classList.remove('trdrag');
+    if(dd.moved){if(cancel){dd.t.b=dd.b0}renderAll();return}
+    if(dd.head){snap();S.trans.splice(S.trans.indexOf(dd.t),1);renderAll()}   // et klik uden træk fjerner transitionen som før
+  }
+  window.addEventListener('pointerup',()=>end(false));window.addEventListener('pointercancel',()=>end(true));
+  window.addEventListener('blur',()=>end(true));
+})();
+</script>
+<script>
+/* v3.4: Auto-opdel og Reset numre på én linje med ét fælles ⓘ */
+(function(){
+  const ab=$('autoBtn'),rr=document.querySelector('.iirow'),rb=rr&&rr.querySelector('button');if(!ab||!rb)return;
+  const row=document.createElement('div');row.className='iirow two';
+  row.dataset.ii='⇔ Auto-opdel gør alle steps lige brede – du vælger antal steps og tidsfelter pr. step, og de blå og grønne felter følger med. ↺ Reset numre sletter de numre, du selv har skrevet i nummerfelterne (Step0, Tran1, Step1 …), så programmet nummererer automatisk igen. Ctrl+Z fortryder begge.';
+  ab.textContent='⇔ Auto-opdel';ab.title='Gør alle steps lige brede';ab.style.width='';
+  rb.textContent='↺ Reset numre';rb.title='Nulstil egne numre på steps og transitioner';rb.style.width='';
+  ab.before(row);row.append(ab,rb);rr.remove();
+})();
+</script>
+<style>.iirow.two{gap:6px}.impbar{margin-top:4px}</style>

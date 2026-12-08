@@ -239,6 +239,7 @@ func main() {
 	defer w.Destroy()
 	hwnd := uintptr(w.Window())
 	procShowWindow.Call(hwnd, 3) // maksimeret
+	installCloseGuard(hwnd)
 
 	// Gemte data (alle værktøjer + projekt-info). Første gang: hent fra den gamle Funktionsdiagram-app.
 	saved := "{}"
@@ -306,6 +307,10 @@ func main() {
 	})
 	w.Bind("plcTrashFile", func(path string) error { return trash(hwnd, path) })
 	// Opdatering: tjek og hentning kører i baggrunden; vinduet spørger selv efter svaret (poll).
+	// Luk med X: vinduet melder ikke-gemte ændringer og spørger selv, når X er trykket.
+	w.Bind("plcSetDirty", func(d bool) { setDirty(d) })
+	w.Bind("plcClosePoll", func() string { return closePoll() })
+	w.Bind("plcCloseNow", func() { closeNow() })
 	w.Bind("plcCheckStart", func() string { checkJob.start(checkUpdate); return "" })
 	w.Bind("plcCheckPoll", func() string { return checkJob.poll() })
 	w.Bind("plcApplyStart", func() string { applyJob.start(applyResult); return "" })

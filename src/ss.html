@@ -132,7 +132,7 @@ main{min-width:0;display:flex;flex-direction:column;gap:10px}
 
     <section class="card" id="editor">
       <h2>Valgt kanal</h2>
-      <div id="edEmpty"><p class="hint">Klik på en kanal i skemaet for at redigere den.</p><p class="hint">Træk et symbol hen på en anden klemme for at flytte det. Ligger der allerede noget, bytter de to plads.</p></div>
+      <div id="edEmpty"><p class="hint">Klik på en kanal i skemaet for at redigere den.</p><p class="hint">Træk et symbol hen på en anden klemme for at flytte det. Ligger der allerede noget, bytter de to plads.</p><p class="hint">Tab i navnefeltet hopper til næste kanal (Shift+Tab tilbage).</p></div>
       <div id="edBody" hidden style="display:flex;flex-direction:column;gap:8px">
         <div class="sel-h" id="edHead"></div>
         <div class="field"><label for="edName">Navn / tag</label><input id="edName" type="text" placeholder="fx Start, S1, OF-MK"></div>
@@ -614,6 +614,24 @@ buildPalette();renderAll();
   window.addEventListener('blur',()=>end(true));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&d&&d.on){e.stopImmediatePropagation();end(true)}},true);
   sh.addEventListener('click',e=>{if(justDragged){e.stopImmediatePropagation();e.preventDefault()}},true);
+})();
+</script>
+<script>
+/* Tab / Shift+Tab i navnefeltet: hop til næste/forrige kanal (samme side – indgange eller udgange – på tværs af moduler) */
+(function(){
+  $('edName').addEventListener('keydown',e=>{
+    if(e.key!=='Tab'||!sel)return;
+    const list=[];
+    S.mods.forEach((m,mi)=>{if(sel.side==='in'?m.kind==='out':m.kind==='in')return;
+      const n=sel.side==='in'?m.inN:m.outN;for(let i=0;i<n;i++)list.push({m:mi,side:sel.side,i})});
+    const k=list.findIndex(x=>x.m===sel.m&&x.i===sel.i),nx=list[k+(e.shiftKey?-1:1)];
+    if(!nx)return;            // første/sidste kanal: Tab virker som normalt
+    e.preventDefault();
+    sel=nx;editor();drawSheet();
+    const ch=getCh(),f=$('edName');f.value=ch?ch.name:'';f.focus();f.select();
+    const h=$('sheet').querySelector(`.hit[data-m="${sel.m}"][data-s="${sel.side}"][data-i="${sel.i}"]`);
+    if(h&&h.scrollIntoView)h.scrollIntoView({block:'nearest',inline:'nearest'});
+  });
 })();
 </script>
 </body>

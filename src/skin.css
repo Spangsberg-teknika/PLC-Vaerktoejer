@@ -56,17 +56,20 @@ button.b.pri{font-weight:700!important;color:#0f4a1c!important}
 .modal .box{background:var(--lv-panel)!important;border:1px solid var(--lv-darker)!important;border-radius:2px!important;color:var(--lv-ink)!important}
 .toast{background:#202020!important;color:#fff!important;border-radius:2px!important}
 
-/* v3.2: samme tema, men én skarp streg pr. kant (som klassiske Windows-programmer) i stedet for dobbelte 3D-kanter */
-.card{position:relative;border:1px solid #4f4f4f!important;box-shadow:none!important}
-input[type=text],input[type=number],textarea,select{border:1px solid #6f6f6f!important;box-shadow:none!important}
-.mod{border:1px solid #6f6f6f!important;background:#ececec!important}
-.toolbar{border:1px solid #4f4f4f!important;box-shadow:none!important}
-.sheet{border:1px solid #4f4f4f!important;box-shadow:none!important}
-.sheet svg{box-shadow:0 0 0 1px #4d4d4d!important}
-.sym{border-color:#9a9a9a!important}
+/* v3.4: roligere – lysegrå rammer om panelerne, ingen ramme om værktøjslinjen og papirfeltet */
+.card{position:relative;border:1px solid #a9a9a9!important;box-shadow:none!important}
+input[type=text],input[type=number],textarea,select{border:1px solid #9a9a9a!important;box-shadow:none!important}
+input[type=text]:focus,input[type=number]:focus,textarea:focus,select:focus{border-color:#1736b8!important}
+button.b{border-color:#8f8f8f!important}
+.mod{border:1px solid #b5b5b5!important;background:#ececec!important}
+.toolbar{border:0!important;box-shadow:none!important}
+.sheet{border:0!important;box-shadow:none!important}
+.sheet svg{box-shadow:0 1px 4px rgba(0,0,0,.28)!important}
+.sheet .st-c svg,.sheet .st-h svg,.sheet .st-l svg{box-shadow:none!important}
+.sym{border-color:#b0b0b0!important}
 
 /* fold-knap i panelets øverste højre hjørne */
-.cfold{position:absolute;top:5px;right:5px;width:18px;height:18px;display:grid;place-items:center;border:1px solid transparent;border-radius:2px;background:none;color:#6a6a6a;cursor:pointer;padding:0;font:10px/1 "Segoe UI",sans-serif}
+.cfold{position:absolute;top:5px;right:5px;width:20px;height:20px;display:grid;place-items:center;border:1px solid transparent;border-radius:2px;background:none;color:#3a3a3a;cursor:pointer;padding:0;font:13px/1 "Segoe UI",sans-serif}
 .cfold:hover{border-color:#7f7f7f;background:linear-gradient(#fbfbfb,#d6d6d6);color:#111}
 .card.folded{gap:0!important;padding-bottom:10px!important}
 .card.folded>*:not(h2):not(.cfold){display:none!important}

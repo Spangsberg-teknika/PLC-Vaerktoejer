@@ -149,11 +149,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#202020;color:#fff;padding:7px 14px;border-radius:2px;z-index:60;max-width:calc(100% - 32px)}
 @media (max-width:760px){.startgrid{grid-template-columns:1fr}.bar{grid-template-columns:auto 1fr auto}.logo b{display:none}}
 
-/* v3.2: én skarp streg pr. kant i stedet for dobbelte 3D-kanter */
-.pan{border:1px solid #4f4f4f;box-shadow:none}
-.dlg .pan{box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.recent{border:1px solid #6f6f6f;box-shadow:none}
-.dlg input{border:1px solid #6f6f6f;box-shadow:none}
+/* v3.4: roligere – lysegrå rammer */
+.pan{border:1px solid #a9a9a9;box-shadow:none}
+.dlg .pan{border-color:#6f6f6f;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.recent{border:1px solid #a9a9a9;box-shadow:none}
+.dlg input{border:1px solid #9a9a9a;box-shadow:none}
 </style>
 </head>
 <body>
@@ -370,6 +370,7 @@ function refresh(){
   const name=meta?meta.name:'';$('pname').textContent=name;$('pname').title=meta&&meta.path?'Gemt i '+meta.path:'Ikke gemt som fil endnu';
   document.title=name+' – PLC Værktøjer';
   drawSubtabs(a);if(!tip.hidden)showWarnTip();
+  if(typeof syncDirty==='function')syncDirty();
 }
 /* hold musen over Advarsel = liste over det, der mangler */
 const tip=document.createElement('div');tip.className='wtip';tip.hidden=true;document.body.appendChild(tip);let tipPin=false;
@@ -585,6 +586,27 @@ $('updGo').onclick=async()=>{
     $('updHead').textContent='Den nye version starter nu …';$('updBtns').hidden=true}
   catch(e){$('updErr').textContent='Opdateringen lykkedes ikke: '+(e.message||e)+'. Din nuværende version virker stadig.';$('updGo').disabled=false;$('updGo').innerHTML='<b>Prøv igen</b>'}
 };
+
+/* ---------- luk med X: spørg om at gemme ---------- */
+let lastDirty=null;
+function syncDirty(){const d=!$('proj').hidden&&dirty();if(d!==lastDirty){lastDirty=d;try{window.plcSetDirty&&window.plcSetDirty(d)}catch(e){}}}
+let closing=false;
+async function onCloseRequest(){
+  if(closing)return;closing=true;
+  try{
+    if(!$('proj').hidden&&dirty()){
+      document.querySelectorAll('.dlg').forEach(d=>{if(d.id!=='dAsk')d.hidden=true});
+      const a=await ask(`Projektet <b>${esc(meta.name)}</b> har ændringer, der ikke er gemt. Vil du gemme dem, før programmet lukkes?`);
+      if(a==='cancel')return;
+      if(a==='yes'&&!(await save(false)))return;
+      if(a==='no'){meta.open=false;setMeta(meta)}
+    }
+    window.plcCloseNow&&window.plcCloseNow();
+  }finally{closing=false}
+}
+if(window.plcClosePoll){
+  setInterval(()=>{syncDirty();Promise.resolve(window.plcClosePoll()).then(v=>{if(v)onCloseRequest()},()=>{})},300);
+}
 
 /* ---------- start ---------- */
 if(window.__plcVersion)$('verNo').textContent=window.__plcVersion;   // versionsnummeret med det samme

@@ -42,8 +42,6 @@
   });
   // elementer med data-ii (fx Reset-knappen) får et ⓘ til højre
   [].forEach.call(document.querySelectorAll('[data-ii]'),function(el){icon([el.dataset.ii],el)});
-  // "Klik … / Træk …" i værktøjslinjen
-  var lg=document.querySelector('.toolbar .legend');
-  if(lg){var t=[].map.call(lg.children,function(c){return c.textContent.trim()}).filter(Boolean);
-    if(t.length){lg.classList.add('ii-hidden');icon(t,lg.parentElement,lg)}}
+  // værktøjslinjens forklaring ("Klik … / Træk …") vises ikke (v3.4)
+  var lg=document.querySelector('.toolbar .legend');if(lg)lg.classList.add('ii-hidden');
 })();
