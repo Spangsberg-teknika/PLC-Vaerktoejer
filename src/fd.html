@@ -397,7 +397,7 @@ function trOn(t){return t.b>0&&(t.b<S.cols||!!S.ret&&t.b===S.cols)}const KEY="pl
   const trName=k=>{const st=sorted();return st[k]?lbl('Tran',st[k].tno,k+(S.z0?0:1)):''};
   function insertAfter(k,afterTran){
     const st=sorted();if(k<0||k>st.length)return;
-    const o=afterTran&&k<st.length&&!(S.ret&&st[k].b===S.cols)?st[k]:null;   // + under en transition: det nye step kommer EFTER den
+    const o=afterTran&&k<st.length?st[k]:null;   // + under en transition: det nye step kommer EFTER den
     const start=k===0?0:st[k-1].b,end=k<st.length?st[k].b:S.cols;
     const lastStart=st.length?st[st.length-1].b:0,room=S.cols-lastStart;   // bredden af det sidste step (løber til kanten)
     let x,W,grow=false;
