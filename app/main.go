@@ -248,6 +248,7 @@ func main() {
 		saved = string(b)
 	}
 
+	jsStr := func(s string) string { b, _ := json.Marshal(s); return string(b) }
 	w.Bind("plcStore", func(data string) error {
 		if !json.Valid([]byte(data)) {
 			return errors.New("ugyldige data")
@@ -304,25 +305,11 @@ func main() {
 		return string(b)
 	})
 	w.Bind("plcTrashFile", func(path string) error { return trash(hwnd, path) })
-	// Opdatering går over nettet, så den kører i baggrunden – svaret sendes tilbage til siden bagefter.
-	jsStr := func(s string) string { b, _ := json.Marshal(s); return string(b) }
-	w.Bind("plcCheckUpdate", func() string {
-		go func() {
-			r := checkUpdate()
-			w.Dispatch(func() { w.Eval("window.__plcUpdResult&&window.__plcUpdResult(" + jsStr(r) + ")") })
-		}()
-		return ""
-	})
-	w.Bind("plcApplyUpdate", func() string {
-		go func() {
-			msg := ""
-			if err := applyUpdate(); err != nil {
-				msg = err.Error()
-			}
-			w.Dispatch(func() { w.Eval("window.__plcApplyResult&&window.__plcApplyResult(" + jsStr(msg) + ")") })
-		}()
-		return ""
-	})
+	// Opdatering: tjek og hentning kører i baggrunden; vinduet spørger selv efter svaret (poll).
+	w.Bind("plcCheckStart", func() string { checkJob.start(checkUpdate); return "" })
+	w.Bind("plcCheckPoll", func() string { return checkJob.poll() })
+	w.Bind("plcApplyStart", func() string { applyJob.start(applyResult); return "" })
+	w.Bind("plcApplyPoll", func() string { return applyJob.poll() })
 
 	initJS := `;(function(){var d=` + saved + `;if(!d||typeof d!=='object')d={};
 var save=function(){try{window.plcStore&&window.plcStore(JSON.stringify(d))}catch(e){}try{window.__plcOnChange&&window.__plcOnChange()}catch(e){}};
@@ -332,6 +319,7 @@ clear:function(){d={};save()},key:function(i){return Object.keys(d)[i]||null},
 get length(){return Object.keys(d).length}};
 if(window!==window.top){try{if(window.top.__plcLS)st=window.top.__plcLS}catch(e){}}
 window.__plcLS=st;try{Object.defineProperty(window,'localStorage',{value:st,configurable:true})}catch(e){}})();`
+	initJS += "window.__plcVersion=" + jsStr(AppVersion) + ";"
 	if startFile != "" {
 		js, _ := json.Marshal(startFile)
 		initJS += "window.__plcOpenAtStart=" + string(js) + ";"

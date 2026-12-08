@@ -562,31 +562,32 @@ function showUpd(r){upd=r;$('updHead').textContent='Der er en ny version af PLC 
   $('updCur').textContent=r.version;$('updNew').textContent=r.latest+(r.date?'  ('+r.date+')':'');
   const n=Array.isArray(r.notes)?r.notes:[];$('updNotesWrap').hidden=!n.length;$('updNotes').innerHTML=n.map(x=>'<li>'+esc(x)+'</li>').join('');
   $('updErr').textContent='';$('updGo').disabled=false;$('updGo').innerHTML='<b>Opdatér nu</b>';$('dUpd').hidden=false}
-// Go svarer i baggrunden (net-opslag må ikke fryse vinduet): __plcUpdResult / __plcApplyResult
-function goCall(fn,cb,ms){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('intet svar')),ms);
-  window[cb]=v=>{clearTimeout(t);res(v)};Promise.resolve(window[fn]()).then(v=>{if(v){clearTimeout(t);res(v)}},e=>{clearTimeout(t);rej(e)})})}
+// Tjek og hentning kører i baggrunden i programmet; vinduet spørger selv hvert halve sekund, om svaret er klar.
+function pollJob(start,poll,ms){return new Promise((res,rej)=>{const t0=Date.now();
+  Promise.resolve(window[start]()).then(()=>{const tick=()=>{Promise.resolve(window[poll]()).then(v=>{
+      if(v)return res(v);if(Date.now()-t0>ms)return rej(new Error('intet svar'));setTimeout(tick,500)},rej)};setTimeout(tick,300)},rej)})}
 let checking=false;
 async function checkUpd(manual){
-  if(!window.plcCheckUpdate){if(manual)toast('Opdatering virker kun i programmet');return}
+  if(!window.plcCheckStart){if(manual)toast('Opdatering virker kun i programmet');return}
   if(checking)return;checking=true;if(manual)toast('Søger efter opdatering …');
-  let r;try{r=JSON.parse(await goCall('plcCheckUpdate','__plcUpdResult',30000))}catch(e){checking=false;if(manual)toast('Kunne ikke søge efter opdatering');return}
+  let r;try{r=JSON.parse(await pollJob('plcCheckStart','plcCheckPoll',30000))}catch(e){checking=false;if(manual)toast('Kunne ikke søge efter opdatering');return}
   checking=false;$('verNo').textContent=r.version;
   if(r.available){if(manual||!$('start').hidden)showUpd(r);return}
   if(!manual)return;
-  if(r.god){toast('Det her er din egen hovedversion – den opdateres ikke herfra');return}
-  if(r.fromSource){toast('Programmet kører direkte fra gruppemappen – OneDrive holder det opdateret');return}
+  if(r.god){toast('Din hovedversion: '+r.version+(r.found?' – nyeste på GitHub: '+r.latest:' – GitHub kunne ikke nås'));return}
   if(r.found){toast('Du har den nyeste version ('+r.version+')');return}
   toast('Kunne ikke nå GitHub – tjek internetforbindelsen og prøv igen');
 }
 $('verCheck').onclick=()=>checkUpd(true);
 $('updGo').onclick=async()=>{
   $('updGo').disabled=true;$('updGo').textContent='Opdaterer…';$('updErr').textContent='';
-  try{const m=await goCall('plcApplyUpdate','__plcApplyResult',240000);if(m)throw new Error(m);
+  try{const m=await pollJob('plcApplyStart','plcApplyPoll',240000);if(m!=='ok')throw new Error(String(m).replace(/^err:/,''));
     $('updHead').textContent='Den nye version starter nu …';$('updBtns').hidden=true}
   catch(e){$('updErr').textContent='Opdateringen lykkedes ikke: '+(e.message||e)+'. Din nuværende version virker stadig.';$('updGo').disabled=false;$('updGo').innerHTML='<b>Prøv igen</b>'}
 };
 
 /* ---------- start ---------- */
+if(window.__plcVersion)$('verNo').textContent=window.__plcVersion;   // versionsnummeret med det samme
 if(meta&&meta.open&&!dirty()){meta.open=false;setMeta(meta)}  // et gemt projekt åbnes ikke automatisk
 drawStart();
 /* ---------- åbn .plc fra Stifinder (dobbeltklik) ---------- */

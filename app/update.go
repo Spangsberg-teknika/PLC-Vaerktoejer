@@ -1,8 +1,11 @@
 package main
 
-// Opdatering: nyeste version på GitHub (grenen "dist" i Spangsberg-teknika/PLC-Vaerktoejer) med OneDrive-
-// gruppemappen "Studiegruppe - Gruppe 1\M5\PLC\PLC Værktøjer" som backup. Den højeste version vinder.
-// GOD-versionen (din egen hovedversion i \Teknika\M5\Proces\) opdateres aldrig herfra.
+// Opdatering fra GitHub: grenen "dist" i Spangsberg-teknika/PLC-Vaerktoejer indeholder altid
+// den nyeste version.json + exe. GOD-versionen (der ligger en GOD.txt ved siden af exe'en)
+// opdateres aldrig herfra.
+//
+// Tjek og hentning kører i baggrunden. Vinduet spørger selv efter svaret (poll), så intet
+// skal "skubbes" ind i vinduet fra en baggrundstråd.
 
 import (
 	"bytes"
@@ -19,10 +22,11 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
-const AppVersion = "3.2"
+const AppVersion = "3.3"
 const appName = "PLC Værktøjer"
 
 type verInfo struct {
@@ -35,19 +39,19 @@ type verInfo struct {
 }
 
 type checkResult struct {
-	Version    string   `json:"version"`
-	Available  bool     `json:"available"`
-	Latest     string   `json:"latest,omitempty"`
-	Date       string   `json:"date,omitempty"`
-	Notes      []string `json:"notes,omitempty"`
-	God        bool     `json:"god"`
-	Found      bool     `json:"found"`
-	FromSource bool     `json:"fromSource"`
+	Version   string   `json:"version"`
+	Available bool     `json:"available"`
+	Latest    string   `json:"latest,omitempty"`
+	Date      string   `json:"date,omitempty"`
+	Notes     []string `json:"notes,omitempty"`
+	God       bool     `json:"god"`
+	Found     bool     `json:"found"`
 }
 
 var (
-	exeOverride string // bruges af tests
-	appDataDir  string // %APPDATA%\PLC-Vaerktoejer (sættes i main)
+	exeOverride  string // bruges af tests
+	appDataDir   string // %APPDATA%\PLC-Vaerktoejer (sættes i main)
+	ghBase       = "https://raw.githubusercontent.com/Spangsberg-teknika/PLC-Vaerktoejer/dist/"
 	startAndExit = func(exe string) {
 		_ = exec.Command(exe, "--opdateret").Start()
 		os.Exit(0)
@@ -68,14 +72,13 @@ func exePath() string {
 	return p
 }
 
+// GOD = der ligger en GOD.txt i samme mappe som exe'en.
 func isGod(exe string) bool {
-	return strings.Contains(strings.ToLower(exe), strings.ToLower(`\Teknika\M5\Proces\`))
-}
-
-func sameDir(a, b string) bool {
-	ca, _ := filepath.Abs(a)
-	cb, _ := filepath.Abs(b)
-	return strings.EqualFold(filepath.Clean(ca), filepath.Clean(cb))
+	if exe == "" {
+		return false
+	}
+	_, err := os.Stat(filepath.Join(filepath.Dir(exe), "GOD.txt"))
+	return err == nil
 }
 
 // cmpVer: >0 hvis a er nyere end b
@@ -104,73 +107,13 @@ var hexRe = regexp.MustCompile(`^[0-9a-fA-F]{64}$`)
 func checkJSON(b []byte) (*verInfo, error) {
 	var v verInfo
 	if err := json.Unmarshal(bytes.TrimPrefix(b, []byte("\xef\xbb\xbf")), &v); err != nil {
-		return nil, errors.New("den valgte fil er ikke en gyldig version.json")
+		return nil, errors.New("ugyldig version.json")
 	}
 	if v.App != appName || v.Version == "" || v.Exe == "" || filepath.Base(v.Exe) != v.Exe || !hexRe.MatchString(v.Sha256) {
-		return nil, errors.New("den valgte fil er ikke en gyldig version.json")
+		return nil, errors.New("ugyldig version.json")
 	}
 	return &v, nil
 }
-
-func readVersion(dir string) (*verInfo, error) {
-	b, err := os.ReadFile(filepath.Join(dir, "version.json"))
-	if err != nil {
-		return nil, err
-	}
-	return checkJSON(b)
-}
-
-func manualFile() string { return filepath.Join(appDataDir, "opdateringsmappe.txt") }
-
-// Mulige gruppemapper – den manuelt valgte først.
-func candidateDirs() []string {
-	var out []string
-	seen := map[string]bool{}
-	add := func(p string) {
-		k := strings.ToLower(filepath.Clean(p))
-		if p == "" || seen[k] {
-			return
-		}
-		seen[k] = true
-		out = append(out, p)
-	}
-	if appDataDir != "" {
-		if b, err := os.ReadFile(manualFile()); err == nil {
-			add(strings.TrimSpace(string(b)))
-		}
-	}
-	var roots []string
-	for _, e := range []string{"OneDriveCommercial", "OneDrive"} {
-		if v := os.Getenv(e); v != "" {
-			roots = append(roots, v)
-		}
-	}
-	if up := os.Getenv("USERPROFILE"); up != "" {
-		roots = append(roots, filepath.Join(up, "OneDrive - EFIF"))
-		if m, _ := filepath.Glob(filepath.Join(up, "OneDrive*")); m != nil {
-			roots = append(roots, m...)
-		}
-		roots = append(roots, up)
-	}
-	for _, r := range roots {
-		for _, pat := range []string{
-			filepath.Join(r, "Studiegruppe - Gruppe 1*", "M5", "PLC", appName),
-			filepath.Join(r, "*", "Studiegruppe - Gruppe 1*", "M5", "PLC", appName),
-			filepath.Join(r, appName),
-		} {
-			m, _ := filepath.Glob(pat)
-			for _, d := range m {
-				add(d)
-			}
-		}
-	}
-	return out
-}
-
-// GitHub: grenen "dist" indeholder altid kun den nyeste version.json + exe.
-var ghBase = "https://raw.githubusercontent.com/Spangsberg-teknika/PLC-Vaerktoejer/dist/"
-
-const webDir = "web" // markerer, at opdateringen kommer fra GitHub
 
 var httpGet = func(url string, max int64, timeout time.Duration) ([]byte, error) {
 	c := &http.Client{Timeout: timeout}
@@ -179,6 +122,7 @@ var httpGet = func(url string, max int64, timeout time.Duration) ([]byte, error)
 		return nil, err
 	}
 	req.Header.Set("User-Agent", "PLC-Vaerktoejer/"+AppVersion)
+	req.Header.Set("Cache-Control", "no-cache")
 	res, err := c.Do(req)
 	if err != nil {
 		return nil, err
@@ -198,7 +142,7 @@ var httpGet = func(url string, max int64, timeout time.Duration) ([]byte, error)
 }
 
 func webVersion() *verInfo {
-	b, err := httpGet(ghBase+"version.json", 1<<20, 7*time.Second)
+	b, err := httpGet(ghBase+"version.json", 1<<20, 8*time.Second)
 	if err != nil {
 		return nil
 	}
@@ -209,95 +153,38 @@ func webVersion() *verInfo {
 	return v
 }
 
-func localVersion() (*verInfo, string) {
-	for _, d := range candidateDirs() {
-		if v, err := readVersion(d); err == nil {
-			return v, d
-		}
-	}
-	return nil, ""
-}
-
-// findUpdate: den højeste version af GitHub og OneDrive (ved lige: GitHub).
-func findUpdate() (*verInfo, string) {
-	w := webVersion()
-	l, d := localVersion()
-	switch {
-	case w == nil && l == nil:
-		return nil, ""
-	case w == nil:
-		return l, d
-	case l == nil || cmpVer(w.Version, l.Version) >= 0:
-		return w, webDir
-	default:
-		return l, d
-	}
-}
-
-func resultFor(v *verInfo, dir string) checkResult {
-	exe := exePath()
-	r := checkResult{Version: AppVersion, God: isGod(exe)}
-	if v != nil {
+func checkUpdate() string {
+	r := checkResult{Version: AppVersion, God: isGod(exePath())}
+	if v := webVersion(); v != nil {
 		r.Found = true
 		r.Latest, r.Date, r.Notes = v.Version, v.Date, v.Notes
-		r.FromSource = dir != webDir && sameDir(filepath.Dir(exe), dir)
-		r.Available = !r.God && !r.FromSource && cmpVer(v.Version, AppVersion) > 0
+		r.Available = !r.God && cmpVer(v.Version, AppVersion) > 0
 	}
-	return r
-}
-
-func checkUpdate() string {
-	v, d := findUpdate()
-	b, _ := json.Marshal(resultFor(v, d))
+	b, _ := json.Marshal(r)
 	return string(b)
-}
-
-// Brugeren har selv peget på version.json
-func useVersionFile(path string) (string, error) {
-	b, err := os.ReadFile(path)
-	if err != nil {
-		return "", err
-	}
-	v, err := checkJSON(b)
-	if err != nil {
-		return "", err
-	}
-	dir := filepath.Dir(path)
-	if appDataDir != "" {
-		_ = os.MkdirAll(appDataDir, 0o755)
-		_ = os.WriteFile(manualFile(), []byte(dir), 0o644)
-	}
-	out, _ := json.Marshal(resultFor(v, dir))
-	return string(out), nil
 }
 
 func oldPath(exe string) string { return strings.TrimSuffix(exe, filepath.Ext(exe)) + ".old.exe" }
 func newPath(exe string) string { return strings.TrimSuffix(exe, filepath.Ext(exe)) + ".new.exe" }
 
+// applyUpdate henter den nye exe og bytter den ind. Ved succes genstartes programmet lidt efter.
 func applyUpdate() error {
 	exe := exePath()
 	if isGod(exe) {
 		return errors.New("det her er din egen hovedversion – den opdateres ikke herfra")
 	}
-	v, dir := findUpdate()
+	v := webVersion()
 	if v == nil {
-		return errors.New("den nye version blev ikke fundet – tjek internetforbindelsen og prøv igen")
+		return errors.New("GitHub kunne ikke nås – tjek internetforbindelsen og prøv igen")
 	}
-	var data []byte
-	var err error
-	fail := "den nye version kunne ikke hentes – OneDrive er måske ikke færdig med at hente den. Vent lidt og prøv igen"
-	if dir == webDir {
-		fail = "den nye version kunne ikke hentes fra GitHub – tjek internetforbindelsen og prøv igen"
-		data, err = httpGet(ghBase+v.Exe, 64<<20, 3*time.Minute)
-	} else {
-		data, err = os.ReadFile(filepath.Join(dir, v.Exe))
-	}
+	fail := errors.New("den nye version kunne ikke hentes fra GitHub – prøv igen om lidt")
+	data, err := httpGet(ghBase+v.Exe, 64<<20, 3*time.Minute)
 	if err != nil || len(data) < 1<<20 || !bytes.HasPrefix(data, []byte("MZ")) {
-		return errors.New(fail)
+		return fail
 	}
 	sum := sha256.Sum256(data)
 	if !strings.EqualFold(hex.EncodeToString(sum[:]), v.Sha256) {
-		return errors.New(fail)
+		return fail
 	}
 	nw, old := newPath(exe), oldPath(exe)
 	if err := os.WriteFile(nw, data, 0o755); err != nil {
@@ -313,8 +200,53 @@ func applyUpdate() error {
 		_ = os.Remove(nw)
 		return errors.New("kunne ikke gøre plads til den nye version: " + err.Error())
 	}
-	go func() { time.Sleep(800 * time.Millisecond); startAndExit(exe) }() // lad svaret nå frem til siden først
+	go func() { time.Sleep(1500 * time.Millisecond); startAndExit(exe) }() // så vinduet når at vise "starter nu"
 	return nil
+}
+
+// ---- baggrundsjob, som vinduet spørger efter (poll) ----
+
+type job struct {
+	mu      sync.Mutex
+	running bool
+	result  string
+}
+
+// start: starter fn i baggrunden, hvis den ikke allerede kører.
+func (j *job) start(fn func() string) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.running {
+		return
+	}
+	j.running, j.result = true, ""
+	go func() {
+		r := fn()
+		j.mu.Lock()
+		j.running, j.result = false, r
+		j.mu.Unlock()
+	}()
+}
+
+// poll: "" mens jobbet kører, ellers resultatet (som så nulstilles).
+func (j *job) poll() string {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.running {
+		return ""
+	}
+	r := j.result
+	j.result = ""
+	return r
+}
+
+var checkJob, applyJob job
+
+func applyResult() string {
+	if err := applyUpdate(); err != nil {
+		return "err:" + err.Error()
+	}
+	return "ok"
 }
 
 // Efter en opdatering: slet den gamle exe, når den forrige proces er lukket.
