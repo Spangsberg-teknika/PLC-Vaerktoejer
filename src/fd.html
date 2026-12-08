@@ -534,7 +534,9 @@ body.trdrag,body.trdrag *{cursor:ew-resize!important;user-select:none!important}
 .seq .st>span{display:flex;align-items:center;gap:3px}
 .seq .st .swl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .seq .st input.sw{width:48px;padding:3px 4px;font-size:12px;text-align:right}
-.retchk{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:13px;cursor:pointer;user-select:none}
+.retchk{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid #a3a6aa;font-size:13px;cursor:pointer;user-select:none}
+.retchk .reti{font-size:17px;line-height:1;color:var(--out,#13b43c);font-weight:700}
+.iirow.two.outrow{margin:-2px 0 0!important;padding:0 2px!important;background:none!important;border:0!important;box-shadow:none!important}
 .retchk input{margin:0}
 .ined{position:fixed;z-index:9999;min-width:180px;max-width:340px;font:14px Tahoma,Verdana,sans-serif;padding:5px 7px;border:2px solid #1736b8;background:#fff;color:#111;box-shadow:0 3px 10px rgba(0,0,0,.3);resize:none;line-height:1.35}
 </style>
@@ -597,9 +599,11 @@ body.trdrag,body.trdrag *{cursor:ew-resize!important;user-select:none!important}
   // Flueben: retur til Step0
   const ii=document.querySelector('.iirow.two');
   const lab=document.createElement('label');lab.className='retchk';lab.title='Den sidste transition går tilbage til Step0 (som i SFC) – diagrammet slutter ved den';
-  lab.innerHTML='<input type="checkbox" id="retChk"> Sidste transition = retur til Step0';
+  lab.innerHTML='<input type="checkbox" id="retChk"><span class="reti">↺</span> Sidste transition = retur til Step0';
   // Auto-opdel + Reset numre øverst (lige under overskriften), fluebenet allersidst under det sidste step
-  const sq=$('seq');if(ii&&sq){sq.before(ii);ii.style.margin='0 0 10px'}if(sq)sq.after(lab);else if(ii)ii.after(lab);
+  const sq=$('seq'),cd=sq&&sq.closest('.card');
+  if(ii&&cd){cd.after(ii);ii.classList.add('outrow')}   // Auto-opdel + Reset numre under kassen, på den mørke baggrund
+  if(sq)sq.after(lab);else if(ii)ii.after(lab);
   $('retChk').addEventListener('change',e=>{
     snap();const v=vis();
     if(e.target.checked){
