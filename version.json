@@ -1,13 +1,12 @@
 {
  "app": "PLC Værktøjer",
- "version": "3.2",
- "date": "2026-12-07",
+ "version": "3.3",
+ "date": "2026-12-08",
  "exe": "PLC-Vaerktoejer.exe",
- "sha256": "0e050de1517dc40bbd2062eca9455550ef233a3c173e5589e7a8ca2e2a50b750",
+ "sha256": "bdb27bac0a024bf191ce72af995473f3a1b777919f0b069dc217d366e4847d93",
  "notes": [
-  "Opdateringer kommer nu fra GitHub – virker overalt med internet, også uden OneDrive-mappen",
-  "Download-link til nye: github.com/Spangsberg-teknika/PLC-Vaerktoejer",
-  "Popuppen \"Slå opdateringer til\" er væk – der skal ikke sættes noget op",
-  "Fra 3.1.3: indsæt et glemt step (+ under et step eller højreklik), ⟳ opdatér fra styrestrømsskema"
+  "Rettet: opdateringstjekket virker igen, så du får besked om nye versioner",
+  "Versionsnummeret vises med det samme på startskærmen",
+  "Programmet henter nu kun opdateringer fra GitHub (OneDrive-mappen bruges ikke længere)"
  ]
 }
