@@ -1,12 +1,13 @@
 {
  "app": "PLC Værktøjer",
- "version": "3.5",
+ "version": "3.6",
  "date": "2026-12-08",
  "exe": "PLC-Vaerktoejer.exe",
- "sha256": "de553746c37e4bc9052c602ed6215bf73f09e08ee2e3437263205afee992b75c",
+ "sha256": "a218e596ce739dfa22876553a74c7e1303926a28893b305a67ee617bb3908097",
  "notes": [
-  "Nyt udseende: mørk topbjælke, tydelig ramme om arbejdsområdet og Tahoma-skrift",
   "Nye diagrammer nummererer som Studio 5000: Step0, Tran0, Step1, Tran1 … (gamle filer er uændrede)",
+  "Startskærm: versionsnummeret står i en lille kasse med en knap til at søge efter opdatering",
+  "Nyt udseende: mørk topbjælke, tydelig ramme om arbejdsområdet og Tahoma-skrift",
   "Zoom: − og + øverst til højre i tegningen, eller hold Ctrl og scroll",
   "Lukker du med X og har ikke gemt, bliver du spurgt først",
   "Nye diagrammer starter med 40 tidsfelter, og nye steps gør ikke diagrammet længere",
