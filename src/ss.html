@@ -692,5 +692,17 @@ buildPalette();renderAll();
   });
 })();
 </script>
+<script>
+/* Klik uden for tegningen (grå baggrund, værktøjslinje, top, faner) eller Esc = fjern markeringen af kanalen.
+   Paletten og felterne til venstre beholder markeringen, så klik på et symbol stadig sætter det på kanalen. */
+(function(){
+  window.__plcDeselect=function(){if(sel){sel=null;renderAll()}};
+  document.addEventListener('pointerdown',function(e){
+    var t=e.target;if(!sel||!t.closest)return;
+    if(t.closest('#sheet svg')||t.closest('aside')||t.closest('.plczoom')||t.closest('.modal')||t.closest('.ctxm'))return;
+    window.__plcDeselect()},true);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sel&&!document.querySelector('.modal:not([hidden])'))window.__plcDeselect()});
+})();
+</script>
 </body>
 </html>

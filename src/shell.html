@@ -657,5 +657,9 @@ if(startFile){
 }
 setTimeout(()=>{if(!updAsked){updAsked=true;checkUpd(false)}},600);   // tjek for opdatering ved start
 </script>
+<script>
+/* Klik i topbjælken/fanerne fjerner markeringen i styrestrømsskemaet */
+document.addEventListener('pointerdown',function(){try{var f=document.getElementById('f-ss');f&&f.contentWindow&&f.contentWindow.__plcDeselect&&f.contentWindow.__plcDeselect()}catch(e){}},true);
+</script>
 </body>
 </html>

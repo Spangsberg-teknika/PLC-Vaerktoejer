@@ -48,3 +48,48 @@
     c.appendChild(b);
   });
 })();
+
+/* Zoom af arbejdsområdet: − og + øverst til højre (svage, tydelige ved mus-over, % vises kun ved mus-over).
+   Ctrl + scroll over arbejdsområdet zoomer omkring musen. Kun visning – billede og fil er uændrede.
+   "100 %" er lidt længere ude end tegningens rigtige størrelse (BASE), så man har bedre overblik. */
+(function(){
+  var sheet=document.getElementById('sheet'),main=sheet&&sheet.closest('main');
+  if(!sheet||!main)return;
+  var BASE=0.85,MIN=30,MAX=300,STEP=10,KEY='plc-ui-zoom-'+(location.pathname.replace(/\W/g,'')||'x'),pct=100;
+  try{var v=parseInt(localStorage.getItem(KEY));if(v>=MIN&&v<=MAX)pct=v}catch(e){}
+  var st=document.createElement('style');
+  st.textContent=
+    '#sheet>*{zoom:var(--plcz,1)}main{position:relative}'+
+    '.plczoom{position:absolute;z-index:6;display:flex;align-items:center;gap:0;background:#fff;border:1px solid #8d9094;border-radius:3px;opacity:.4;transition:opacity .15s;user-select:none;box-shadow:0 1px 3px rgba(0,0,0,.2)}'+
+    '.plczoom:hover{opacity:1}'+
+    '.plczoom button{width:26px;height:24px;border:0;background:none;font:16px/1 "Segoe UI",sans-serif;color:#222;cursor:pointer;padding:0}'+
+    '.plczoom button:hover{background:#e3e6ea}'+
+    '.plczoom span{display:none;min-width:44px;text-align:center;font:12px "Segoe UI",sans-serif;color:#222;cursor:pointer;border-left:1px solid #ccc;border-right:1px solid #ccc;line-height:24px}'+
+    '.plczoom:hover span{display:block}';
+  document.head.appendChild(st);
+  var box=document.createElement('div');box.className='plczoom';
+  box.innerHTML='<button type="button" data-z="-1" title="Zoom ud (Ctrl + scroll)" aria-label="Zoom ud">−</button><span title="Klik = 100 %">100 %</span><button type="button" data-z="1" title="Zoom ind (Ctrl + scroll)" aria-label="Zoom ind">+</button>';
+  main.appendChild(box);
+  var lbl=box.querySelector('span');
+  function place(){box.style.top=(sheet.offsetTop+8)+'px';box.style.right=(main.clientWidth-sheet.offsetLeft-sheet.clientWidth+8)+'px'}
+  function z(){return pct/100*BASE}
+  function apply(np,mx,my){
+    np=Math.max(MIN,Math.min(MAX,Math.round(np)));
+    var old=z(),cs=getComputedStyle(sheet),pl=parseFloat(cs.paddingLeft)||0,pt=parseFloat(cs.paddingTop)||0;
+    if(mx==null){mx=sheet.clientWidth/2;my=sheet.clientHeight/2}
+    var px=(sheet.scrollLeft+mx-pl)/old,py=(sheet.scrollTop+my-pt)/old;
+    pct=np;sheet.style.setProperty('--plcz',z());lbl.textContent=pct+' %';
+    try{localStorage.setItem(KEY,String(pct))}catch(e){}
+    if(window.__plcZoomChanged)window.__plcZoomChanged();
+    sheet.scrollLeft=px*z()+pl-mx;sheet.scrollTop=py*z()+pt-my;place();
+  }
+  window.__plcZoom=function(){return z()};
+  box.addEventListener('click',function(e){var b=e.target.closest('[data-z]');
+    if(b)apply(pct+STEP*(+b.dataset.z));else if(e.target===lbl)apply(100)});
+  main.addEventListener('wheel',function(e){if(!e.ctrlKey)return;e.preventDefault();
+    var r=sheet.getBoundingClientRect();apply(pct+(e.deltaY<0?STEP:-STEP),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+  sheet.style.setProperty('--plcz',z());lbl.textContent=pct+' %';
+  place();window.addEventListener('resize',place);
+  if(window.ResizeObserver)new ResizeObserver(place).observe(sheet);
+  if(window.__plcZoomChanged)window.__plcZoomChanged();
+})();

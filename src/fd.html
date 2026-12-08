@@ -204,11 +204,13 @@ const KEY="plc-funktionsdiagram-v1",C={paper:"#ffffff",grid:"#e2e6ec",gridMajor:
     wrap.append(part('st-c',LW,HH),part('st-h',W,HH),part('st-l',LW,H));
     // dæk også rammens indvendige margin, så der ikke titter scrollet indhold frem over/ved siden af
     const cs=getComputedStyle(sheet),pt=parseFloat(cs.paddingTop)||0,pl=parseFloat(cs.paddingLeft)||0;
-    wrap.querySelectorAll('.st-h,.st-c').forEach(d=>d.style.top=(-pt)+'px');
-    wrap.querySelectorAll('.st-l,.st-c').forEach(d=>d.style.left=(-pl)+'px');
+    const zz=window.__plcZoom?window.__plcZoom():1;   // margen ligger uden for zoom – regn om til tegningens enheder
+    wrap.querySelectorAll('.st-h,.st-c').forEach(d=>d.style.top=(-pt/zz)+'px');
+    wrap.querySelectorAll('.st-l,.st-c').forEach(d=>d.style.left=(-pl/zz)+'px');
     svg.replaceWith(wrap);wrap.appendChild(svg);
   };
   sheet.addEventListener('scroll',()=>{sheet.classList.toggle('sc-y',sheet.scrollTop>2);sheet.classList.toggle('sc-x',sheet.scrollLeft>2)},{passive:true});
+  window.__plcZoomChanged=()=>drawDiagram();
   drawDiagram();
 })();
 </script>
