@@ -394,8 +394,10 @@ function trOn(t){return t.b>0&&(t.b<S.cols||!!S.ret&&t.b===S.cols)}const KEY="pl
 (function(){
   const sorted=()=>S.trans.filter(t=>trOn(t)).sort((a,b)=>a.b-b.b);
   const stepName=k=>{const st=sorted();return k===0?lbl('Step',S.step0no,0):lbl('Step',st[k-1].sno,k)};
-  function insertAfter(k){
+  const trName=k=>{const st=sorted();return st[k]?lbl('Tran',st[k].tno,k+(S.z0?0:1)):''};
+  function insertAfter(k,afterTran){
     const st=sorted();if(k<0||k>st.length)return;
+    const o=afterTran&&k<st.length&&!(S.ret&&st[k].b===S.cols)?st[k]:null;   // + under en transition: det nye step kommer EFTER den
     const start=k===0?0:st[k-1].b,end=k<st.length?st[k].b:S.cols;
     const lastStart=st.length?st[st.length-1].b:0,room=S.cols-lastStart;   // bredden af det sidste step (løber til kanten)
     let x,W,grow=false;
@@ -416,21 +418,23 @@ function trOn(t){return t.b>0&&(t.b<S.cols||!!S.ret&&t.b===S.cols)}const KEY="pl
         if(!grow)c.length=S.cols});                                      // samme længde som før
       if(grow)S.cols+=W;
     }
-    S.trans.push({b:x,cond:'',step:''});
+    const nt={b:x,cond:'',step:''};S.trans.push(nt);
+    if(o){nt.cond=o.cond;if(o.tno)nt.tno=o.tno;o.cond='';delete o.tno}   // transitionen bliver stående – den nye kommer efter det nye step
     renderAll();
-    toast(grow?`Nyt step efter ${stepName(k)} – der var ikke plads, så diagrammet er ${W} tidsfelter længere. Fortryd går tilbage`
-      :W?`Nyt step efter ${stepName(k)} – resten er rykket ${W} tidsfelter, diagrammet har samme længde. Fortryd går tilbage`
-      :`Nyt step efter ${stepName(k)} – diagrammet har samme længde. Fortryd går tilbage`);
-    setTimeout(()=>{const n=sorted().findIndex(t=>t.b===x);const el=n>=0&&$('tc'+S.trans.indexOf(sorted()[n]));if(el){el.scrollIntoView({block:'nearest'});el.focus()}},0);
+    const nm=o?lbl('Tran',nt.tno,sorted().indexOf(nt)+(S.z0?0:1)):stepName(k);
+    toast(grow?`Nyt step efter ${nm} – der var ikke plads, så diagrammet er ${W} tidsfelter længere. Fortryd går tilbage`
+      :W?`Nyt step efter ${nm} – resten er rykket ${W} tidsfelter, diagrammet har samme længde. Fortryd går tilbage`
+      :`Nyt step efter ${nm} – diagrammet har samme længde. Fortryd går tilbage`);
+    setTimeout(()=>{const el=$((o?'ts':'tc')+S.trans.indexOf(nt));if(el){el.scrollIntoView({block:'nearest'});el.focus()}},0);
   }
   window.__plcInsertStep=insertAfter;
   const base=seqList;seqList=function(){base();
     // + i nederste venstre hjørne af hvert step-afsnit (under transitionen, over skillelinjen)
     document.querySelectorAll('#seq .st').forEach((el,k)=>{let end=el;if(el.nextElementSibling&&el.nextElementSibling.classList.contains('tr'))end=el.nextElementSibling;
       const r=document.createElement('div');r.className='addrow';
-      r.innerHTML=`<button class="addst" type="button" data-addst="${k}" title="Indsæt et nyt step her (efter ${esc(stepName(k))}) – resten rykker til højre" aria-label="Indsæt step efter ${esc(stepName(k))}">+</button>`;
+      r.innerHTML=`<button class="addst" type="button" data-addst="${k}" title="${end!==el?'Indsæt et nyt step efter '+esc(trName(k)):'Indsæt et nyt step efter '+esc(stepName(k))} – resten rykker til højre" aria-label="Indsæt step">+</button>`;
       end.after(r)})};
-  $('seq').addEventListener('click',e=>{const b=e.target.closest('[data-addst]');if(b)insertAfter(+b.dataset.addst)});
+  $('seq').addEventListener('click',e=>{const b=e.target.closest('[data-addst]');if(b)insertAfter(+b.dataset.addst,true)});
   // højreklik i diagrammet
   let menu=null;const close=()=>{if(menu){menu.remove();menu=null}};
   $('sheet').addEventListener('pointerdown',e=>{if(e.button===2)e.stopImmediatePropagation()},true);   // højreklik må ikke tegne i signalerne
@@ -594,7 +598,8 @@ body.trdrag,body.trdrag *{cursor:ew-resize!important;user-select:none!important}
   const ii=document.querySelector('.iirow.two');
   const lab=document.createElement('label');lab.className='retchk';lab.title='Den sidste transition går tilbage til Step0 (som i SFC) – diagrammet slutter ved den';
   lab.innerHTML='<input type="checkbox" id="retChk"> Sidste transition = retur til Step0';
-  if(ii)ii.after(lab);
+  // Auto-opdel + Reset numre øverst (lige under overskriften), fluebenet allersidst under det sidste step
+  const sq=$('seq');if(ii&&sq){sq.before(ii);ii.style.margin='0 0 10px'}if(sq)sq.after(lab);else if(ii)ii.after(lab);
   $('retChk').addEventListener('change',e=>{
     snap();const v=vis();
     if(e.target.checked){
