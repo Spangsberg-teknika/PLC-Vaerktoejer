@@ -122,7 +122,7 @@ main{min-width:0;display:flex;flex-direction:column;gap:10px}
 
     <section class="card">
       <h2>Symboler <span class="sub" id="penSub"></span></h2>
-      <p class="hint">Vælg et symbol, og klik på kanalerne i skemaet for at placere det. Esc stopper.</p>
+      <p class="hint">Træk et symbol hen på en klemme i skemaet, eller klik først på en kanal og derefter på symbolet. Ctrl+C / Ctrl+V kopierer en kanal til en anden, og Delete tømmer den.</p>
       <div class="pal" id="palTools"></div>
       <div class="pal-h">Håndbetjente afbrydere</div><div class="pal" id="palManual"></div>
       <div class="pal-h">Tilstedeværelsessensorer</div><div class="pal" id="palPresence"></div>
@@ -135,13 +135,13 @@ main{min-width:0;display:flex;flex-direction:column;gap:10px}
       <div id="edEmpty"><p class="hint">Klik på en kanal i skemaet for at redigere den.</p><p class="hint">Træk et symbol hen på en anden klemme for at flytte det. Ligger der allerede noget, bytter de to plads.</p><p class="hint">Tab i navnefeltet hopper til næste kanal (Shift+Tab tilbage).</p></div>
       <div id="edBody" hidden style="display:flex;flex-direction:column;gap:8px">
         <div class="sel-h" id="edHead"></div>
-        <div class="field"><label for="edName">Navn / tag</label><input id="edName" type="text" placeholder="fx Start, S1, OF-MK"></div>
+        <div class="field"><label for="edName">Navn / tag</label><input id="edName" type="text" placeholder=""></div>
         <div class="grid2">
           <div class="field"><label for="edSym">Symbol</label><select id="edSym"></select></div>
           <div class="field" id="edNcWrap"><span class="lbl">Kontakt</span>
             <div class="seg"><button type="button" id="edNO" aria-pressed="true">NO</button><button type="button" id="edNC" aria-pressed="false">NC</button></div></div>
         </div>
-        <div class="field" id="edTxtWrap" hidden><label for="edTxt">Tekst i boks</label><input id="edTxt" type="text" maxlength="4" placeholder="??"></div>
+        <div class="field" id="edTxtWrap" hidden><label for="edTxt">Tekst i boks</label><input id="edTxt" type="text" maxlength="4" placeholder=""></div>
         <div class="btns"><button class="b sm" id="edPrev">← Forrige</button><button class="b sm" id="edNext">Næste →</button><button class="b sm" id="edClear">Ryd kanal</button></div>
       </div>
     </section>
@@ -631,6 +631,64 @@ buildPalette();renderAll();
     const ch=getCh(),f=$('edName');f.value=ch?ch.name:'';f.focus();f.select();
     const h=$('sheet').querySelector(`.hit[data-m="${sel.m}"][data-s="${sel.side}"][data-i="${sel.i}"]`);
     if(h&&h.scrollIntoView)h.scrollIntoView({block:'nearest',inline:'nearest'});
+  });
+})();
+</script>
+<script>
+/* v3.4.5: paletten er ikke længere et "stempel".
+   Træk et symbol hen på en klemme · klik en kanal og så symbolet · Ctrl+C / Ctrl+V · Delete tømmer */
+(function(){
+  const css=document.createElement('style');
+  css.textContent='#palTools,#pen{display:none!important}.pal .sym{cursor:grab}';
+  document.head.appendChild(css);
+  pen=null;syncPen();
+  const put=(s,k)=>{sel=s;const ch=getCh();setCh({sym:k,name:ch?ch.name:'',nc:ch?ch.nc:false,txt:ch?ch.txt:''})};
+  let justDragged=false;
+  // klik på et symbol i paletten: giv den valgte kanal det symbol
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('.pal [data-pen]');if(!b)return;
+    e.stopImmediatePropagation();e.preventDefault();if(justDragged)return;
+    const k=b.dataset.pen;if(!SYMS[k])return;
+    if(!sel){toast('Klik først på en kanal i skemaet – eller træk symbolet derhen');return}
+    if(SYMS[k].io!==sel.side){toast(SYMS[k].io==='in'?'Det symbol hører til en indgang':'Det symbol hører til en udgang');return}
+    snap();put(sel,k);editor();drawSheet();
+  },true);
+  // træk et symbol fra paletten hen på en klemme
+  const sh=$('sheet');let d=null;
+  document.addEventListener('pointerdown',e=>{
+    const b=e.target.closest('.pal [data-pen]');if(!b||e.button!==0||!SYMS[b.dataset.pen])return;
+    d={k:b.dataset.pen,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,on:false};
+  });
+  const target=()=>{const el=document.elementFromPoint(d.cx,d.cy);return el&&el.closest?el.closest('#sheet .hit'):null};
+  function over(){const h=target();sh.querySelectorAll('.dg-over').forEach(x=>{if(x!==h)x.classList.remove('dg-over')});
+    if(h&&h.classList.contains('dg-ok'))h.classList.add('dg-over');
+    d.g.classList.toggle('no',!!(h&&h.classList.contains('dg-no')));d.g.style.left=(d.cx+14)+'px';d.g.style.top=(d.cy+12)+'px'}
+  window.addEventListener('pointermove',e=>{if(!d)return;d.cx=e.clientX;d.cy=e.clientY;
+    if(!d.on){if(Math.hypot(d.cx-d.x,d.cy-d.y)<6)return;d.on=true;
+      const side=SYMS[d.k].io;sh.classList.add('dragging');
+      sh.querySelectorAll('.hit').forEach(h=>h.classList.add(h.dataset.s===side?'dg-ok':'dg-no'));
+      const g=document.createElement('div');g.className='dragghost';g.innerHTML=iconSVG(d.k)+'<span></span>';g.querySelector('span').textContent=SYMS[d.k].n;
+      g.querySelector('svg').setAttribute('style','width:44px;height:40px');document.body.appendChild(g);d.g=g}
+    e.preventDefault();over()});
+  function end(cancel){if(!d)return;const dd=d;d=null;if(!dd.on)return;
+    justDragged=true;setTimeout(()=>justDragged=false,0);
+    const h=cancel?null:(()=>{d=dd;const t=target();d=null;return t})();
+    dd.g.remove();sh.classList.remove('dragging');
+    if(!h||!h.classList.contains('dg-ok')){if(h)toast(SYMS[dd.k].io==='in'?'Det symbol hører til en indgang':'Det symbol hører til en udgang');drawSheet();return}
+    snap();put({m:+h.dataset.m,side:h.dataset.s,i:+h.dataset.i},dd.k);editor();drawSheet();
+  }
+  window.addEventListener('pointerup',()=>end(false));window.addEventListener('pointercancel',()=>end(true));window.addEventListener('blur',()=>end(true));
+  // Ctrl+C / Ctrl+V: kopiér alt fra én kanal til en anden (samme slags)
+  let clip=null;
+  document.addEventListener('keydown',e=>{
+    if(!(e.ctrlKey||e.metaKey)||e.altKey||e.target.matches('input,textarea,select'))return;
+    const k=e.key.toLowerCase();
+    if(k==='c'&&sel){const ch=getCh();if(!ch){toast('Kanalen er tom – der er intet at kopiere');return}
+      clip={side:sel.side,ch:JSON.parse(JSON.stringify(ch))};e.preventDefault();
+      toast(`Kopieret: ${label(S.mods[sel.m],sel.side,sel.i)}${ch.name?' – '+ch.name:''}`)}
+    if(k==='v'&&sel&&clip){e.preventDefault();
+      if(clip.side!==sel.side){toast(clip.side==='in'?'Kopien er en indgang – vælg en indgang':'Kopien er en udgang – vælg en udgang');return}
+      snap();setCh(JSON.parse(JSON.stringify(clip.ch)));editor();drawSheet();toast(`Sat ind på ${label(S.mods[sel.m],sel.side,sel.i)} – Fortryd går tilbage`)}
   });
 })();
 </script>
