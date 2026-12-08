@@ -74,7 +74,7 @@ button.b{border-color:#8f8f8f!important}
 .card.folded{gap:0!important;padding-bottom:10px!important}
 .card.folded>*:not(h2):not(.cfold){display:none!important}
 
-/* v3.4.5: færre kasser – én baggrund, papiret direkte på baggrunden, ingen "Gem PNG…" i værktøjslinjen */
+/* v3.4.5: færre kasser – en baggrund, papiret direkte på baggrunden, ingen "Gem PNG…" i værktøjslinjen */
 html body{background:#e3e3e3!important}
 .card{background:#eeeeee!important;border-color:#c4c4c4!important}
 .mod{background:#f6f6f6!important;border-color:#cdcdcd!important}
@@ -83,3 +83,15 @@ html body{background:#e3e3e3!important}
 .sheet svg{box-shadow:0 2px 7px rgba(0,0,0,.22)!important}
 .sheet .st-c svg,.sheet .st-h svg,.sheet .st-l svg{box-shadow:none!important}
 .toolbar #dlNow{display:none!important}
+
+/* v3.4.5 (2): lidt mørkere og mere professionelt + tydelig ramme om arbejdsområdet */
+html body{background:#dadada!important}
+.card{background:#e4e4e4!important;border-color:#b0b0b0!important}
+.mod{background:#ececec!important;border-color:#bdbdbd!important}
+main{border:1px solid #6f6f6f!important;background:#c4c4c4!important;gap:0!important;min-height:calc(100vh - 32px)}
+main .toolbar{background:#d2d2d2!important;border-bottom:1px solid #9a9a9a!important;padding:6px 8px!important;border-radius:0!important}
+main .sheet{flex:1;padding:14px!important;border-radius:0!important}
+.sheet svg{box-shadow:0 2px 7px rgba(0,0,0,.3)!important}
+.sheet .st-c svg,.sheet .st-h svg,.sheet .st-l svg{box-shadow:none!important}
+/* "Indsæt liste…" er fjernet */
+[data-paste],.paste{display:none!important}

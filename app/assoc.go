@@ -2,7 +2,7 @@
 
 package main
 
-// .plc-filtype (ikon + dobbeltklik), ét program ad gangen, og papirkurv.
+// .plc-filtype (ikon + dobbeltklik), et program ad gangen, og papirkurv.
 
 import (
 	"errors"

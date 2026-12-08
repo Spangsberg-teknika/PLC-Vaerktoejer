@@ -3,7 +3,7 @@
 package main
 
 // Luk med X: Har projektet ikke-gemte ændringer, fanges WM_CLOSE, og vinduet spørger
-// Gem / Gem ikke / Annullér (vinduet poller plcClosePoll). Er alt gemt, lukkes med det samme.
+// Gem / Gem ikke / Annuller (vinduet poller plcClosePoll). Er alt gemt, lukkes med det samme.
 
 import (
 	"sync"

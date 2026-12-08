@@ -149,8 +149,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#202020;color:#fff;padding:7px 14px;border-radius:2px;z-index:60;max-width:calc(100% - 32px)}
 @media (max-width:760px){.startgrid{grid-template-columns:1fr}.bar{grid-template-columns:auto 1fr auto}.logo b{display:none}}
 
-/* v3.4.5: færre kasser – én ramme om arbejdsområdet, faner som tekst med blå streg */
-.page,.tab[aria-selected="true"]{background:#e3e3e3}
+/* v3.4.5: færre kasser – en ramme om arbejdsområdet, faner som tekst med blå streg */
+.page,.tab[aria-selected="true"]{background:#dadada}
+.page{border-color:#9a9a9a!important}.subtabs{border-bottom-color:#b8b8b8}
 .page{border-color:#a9a9a9}
 .tab{border-color:#a9a9a9}
 .work{border:0}
@@ -194,10 +195,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
   <div class="startgrid">
     <div class="hero">
       <svg viewBox="0 0 40 40" width="54" height="54" aria-hidden="true"><rect x="4" y="3" width="32" height="34" rx="3" fill="#d6d9d4" stroke="#0b0e0c"/><rect x="9" y="7" width="22" height="9" rx="1" fill="#2f7d3b"/><circle cx="12" cy="22" r="2.2" fill="#3ccf5a"/><circle cx="18" cy="22" r="2.2" fill="#f2c230"/><circle cx="24" cy="22" r="2.2" fill="#e04b3c"/><path d="M9 28h22M9 32h22" stroke="#6f7771" stroke-width="2"/></svg>
-      <div><h1>PLC <span>TEKNIKA</span></h1><p>Funktionsdiagram og styrestrømsskema i ét projekt</p></div>
+      <div><h1>PLC <span>TEKNIKA</span></h1><p>Funktionsdiagram og styrestrømsskema i et projekt</p></div>
     </div>
     <div class="pan rec" id="recBox" hidden><h2>Gendannet</h2>
-      <p id="recTxt"></p><button class="btn" id="recOpen">Åbn</button><button class="btn" id="recDrop">Kassér</button>
+      <p id="recTxt"></p><button class="btn" id="recOpen">Åbn</button><button class="btn" id="recDrop">Kasser</button>
     </div>
     <div class="pan col"><h2>Projekt</h2>
       <button class="btn big" id="bNew"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="5" y="2" width="18" height="24" fill="#fff" stroke="#333"/><path d="M14 9v10M9 14h10" stroke="#2c8a3c" stroke-width="3"/></svg><span>Nyt projekt<small>Starter et tomt projekt</small></span></button>
@@ -230,35 +231,35 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
   <p>Hvad skal projektet hedde?</p>
   <input id="nameIn" type="text" placeholder="" maxlength="80">
   <div class="err" id="nameErr"></div>
-  <div class="row"><button class="btn" data-x>Annullér</button><button class="btn" id="nameOk"><b>Opret</b></button></div>
+  <div class="row"><button class="btn" data-x>Annuller</button><button class="btn" id="nameOk"><b>Opret</b></button></div>
 </div></div>
 <div class="dlg" id="dUpd" hidden><div class="pan"><h2>Ny version</h2>
   <p id="updHead"></p>
   <div class="vrow"><span>Du har <b id="updCur"></b></span><span>Ny version <b id="updNew"></b></span></div>
   <div id="updNotesWrap"><p style="margin-bottom:4px"><b>Hvad er nyt:</b></p><ul class="notes" id="updNotes"></ul></div>
   <div class="err" id="updErr"></div>
-  <div class="row" id="updBtns"><button class="btn" data-x>Senere</button><button class="btn" id="updGo"><b>Opdatér nu</b></button></div>
+  <div class="row" id="updBtns"><button class="btn" data-x>Senere</button><button class="btn" id="updGo"><b>Opdater nu</b></button></div>
 </div></div>
 <div class="dlg" id="dDel" hidden><div class="pan"><h2>Slet</h2>
   <p id="delTxt"></p>
   <div class="warnbox" id="delGrp" hidden>⚠ Filen ligger i <b>gruppemappen</b>. Sletter du den, forsvinder den for <b>alle</b> i gruppen. Den kan gendannes fra OneDrives papirkurv.</div>
   <p class="msg" style="text-align:left;margin:0">"Slet filen" lægger den i Windows' papirkurv, så den kan gendannes.</p>
   <div class="err" id="delErr"></div>
-  <div class="row"><button class="btn" data-x>Annullér</button><button class="btn" id="delList">Fjern fra listen</button><button class="btn danger" id="delFile">Slet filen</button></div>
+  <div class="row"><button class="btn" data-x>Annuller</button><button class="btn" id="delList">Fjern fra listen</button><button class="btn danger" id="delFile">Slet filen</button></div>
 </div></div>
 <div class="dlg" id="dRen" hidden><div class="pan"><h2>Diagrammets navn</h2>
   <p>Hvad skal diagrammet hedde?</p>
   <input id="renIn" type="text" placeholder="" maxlength="60">
   <div class="err" id="renErr"></div>
-  <div class="row"><button class="btn" data-x>Annullér</button><button class="btn" id="renOk"><b>OK</b></button></div>
+  <div class="row"><button class="btn" data-x>Annuller</button><button class="btn" id="renOk"><b>OK</b></button></div>
 </div></div>
 <div class="dlg" id="dFdDel" hidden><div class="pan"><h2>Slet diagram</h2>
   <p id="fdDelTxt"></p>
-  <div class="row"><button class="btn" data-x>Annullér</button><button class="btn danger" id="fdDelOk">Slet diagrammet</button></div>
+  <div class="row"><button class="btn" data-x>Annuller</button><button class="btn danger" id="fdDelOk">Slet diagrammet</button></div>
 </div></div>
 <div class="dlg" id="dAsk" hidden><div class="pan"><h2>Ikke gemt</h2>
   <p id="askTxt"></p>
-  <div class="row"><button class="btn" data-x>Annullér</button><button class="btn" id="askNo">Gem ikke</button><button class="btn" id="askYes"><b>Gem</b></button></div>
+  <div class="row"><button class="btn" data-x>Annuller</button><button class="btn" id="askNo">Gem ikke</button><button class="btn" id="askYes"><b>Gem</b></button></div>
 </div></div>
 
 <script>
@@ -573,7 +574,7 @@ let upd=null,updAsked=false;
 function showUpd(r){upd=r;$('updHead').textContent='Der er en ny version af PLC Værktøjer klar.';
   $('updCur').textContent=r.version;$('updNew').textContent=r.latest+(r.date?'  ('+r.date+')':'');
   const n=Array.isArray(r.notes)?r.notes:[];$('updNotesWrap').hidden=!n.length;$('updNotes').innerHTML=n.map(x=>'<li>'+esc(x)+'</li>').join('');
-  $('updErr').textContent='';$('updGo').disabled=false;$('updGo').innerHTML='<b>Opdatér nu</b>';$('dUpd').hidden=false}
+  $('updErr').textContent='';$('updGo').disabled=false;$('updGo').innerHTML='<b>Opdater nu</b>';$('dUpd').hidden=false}
 // Tjek og hentning kører i baggrunden i programmet; vinduet spørger selv hvert halve sekund, om svaret er klar.
 function pollJob(start,poll,ms){return new Promise((res,rej)=>{const t0=Date.now();
   Promise.resolve(window[start]()).then(()=>{const tick=()=>{Promise.resolve(window[poll]()).then(v=>{
@@ -634,7 +635,7 @@ async function openRequested(p){
 window.plcOpenRequest=p=>{document.querySelectorAll('.dlg').forEach(d=>{if(d.id!=='dAsk')d.hidden=true});openRequested(p)};
 const startFile=window.__plcOpenAtStart;
 if(startFile){
-  if(meta&&meta.open&&dirty())toast('Der er ikke-gemt arbejde fra sidst. Gem eller kassér det, og åbn så filen igen.');
+  if(meta&&meta.open&&dirty())toast('Der er ikke-gemt arbejde fra sidst. Gem eller kasser det, og åbn så filen igen.');
   else{updAsked=true;openPath(startFile)}
 }
 setTimeout(()=>{if(!updAsked){updAsked=true;checkUpd(false)}},600);   // tjek for opdatering ved start

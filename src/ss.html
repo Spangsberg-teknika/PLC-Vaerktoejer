@@ -165,18 +165,18 @@ main{min-width:0;display:flex;flex-direction:column;gap:10px}
 <div class="modal" id="mImg" hidden>
   <div class="box">
     <h3>Skema som billede</h3>
-    <p class="hint">Kopiér billedet og sæt det ind i Word (Home &gt; Paste), eller gem det som PNG.</p>
+    <p class="hint">Kopier billedet og sæt det ind i Word (Home &gt; Paste), eller gem det som PNG.</p>
     <img id="pngImg" alt="Eksporteret styrestrømsskema">
-    <div class="btns"><button class="b pri" id="copyImg">Kopiér billede</button><button class="b" id="dlImg">Gem PNG…</button><button class="b" data-close>Luk</button></div>
+    <div class="btns"><button class="b pri" id="copyImg">Kopier billede</button><button class="b" id="dlImg">Gem PNG…</button><button class="b" data-close>Luk</button></div>
   </div>
 </div>
 
 <div class="modal" id="mProj" hidden>
   <div class="box" style="width:min(640px,100%)">
     <h3>Gem / åbn projekt</h3>
-    <p class="hint">Skemaet gemmes automatisk. Vil du gemme det et andet sted, så kopiér teksten herunder ind i en fil, eller gem den som fil. Indsæt en tidligere kopi og tryk <b>Åbn fra tekst</b> for at hente den tilbage.</p>
+    <p class="hint">Skemaet gemmes automatisk. Vil du gemme det et andet sted, så kopier teksten herunder ind i en fil, eller gem den som fil. Indsæt en tidligere kopi og tryk <b>Åbn fra tekst</b> for at hente den tilbage.</p>
     <textarea id="projTxt" spellcheck="false"></textarea>
-    <div class="btns"><button class="b pri" id="projCopy">Kopiér</button><button class="b" id="projDl">Gem som fil…</button><button class="b" id="projOpen">Åbn fil…</button><button class="b" id="projLoad">Åbn fra tekst</button><button class="b" id="projEx">Eksempel</button><button class="b" id="projNew">Nyt tomt skema</button><button class="b" data-close>Luk</button></div>
+    <div class="btns"><button class="b pri" id="projCopy">Kopier</button><button class="b" id="projDl">Gem som fil…</button><button class="b" id="projOpen">Åbn fil…</button><button class="b" id="projLoad">Åbn fra tekst</button><button class="b" id="projEx">Eksempel</button><button class="b" id="projNew">Nyt tomt skema</button><button class="b" data-close>Luk</button></div>
   </div>
 </div>
 
@@ -530,7 +530,7 @@ async function saveFile(name,data){
   if(window.plcSaveFile){try{const p=await window.plcSaveFile(name,await toB64(data));if(p)toast('Gemt: '+p)}catch(e){toast('Kunne ikke gemme: '+e)}return}
   if(dl){try{await dl.save({filename:name,data});toast('Gemt');return}catch(e){if(e&&e.code==='declined')return}}
   if(!window.claude){const url=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);return}
-  toast('Gem virker ikke her – brug Vis billede og Kopiér');
+  toast('Gem virker ikke her – brug Vis billede og Kopier');
 }
 $('export').onclick=()=>makePng(()=>{$('pngImg').src=pngUrl;$('mImg').hidden=false});
 $('dlNow').onclick=()=>makePng(b=>saveFile(fname('png'),b));
@@ -678,7 +678,7 @@ buildPalette();renderAll();
     snap();put({m:+h.dataset.m,side:h.dataset.s,i:+h.dataset.i},dd.k);editor();drawSheet();
   }
   window.addEventListener('pointerup',()=>end(false));window.addEventListener('pointercancel',()=>end(true));window.addEventListener('blur',()=>end(true));
-  // Ctrl+C / Ctrl+V: kopiér alt fra én kanal til en anden (samme slags)
+  // Ctrl+C / Ctrl+V: kopier alt fra en kanal til en anden (samme slags)
   let clip=null;
   document.addEventListener('keydown',e=>{
     if(!(e.ctrlKey||e.metaKey)||e.altKey||e.target.matches('input,textarea,select'))return;
