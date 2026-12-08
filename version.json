@@ -1,10 +1,15 @@
 {
  "app": "PLC Værktøjer",
- "version": "3.6",
- "date": "2026-12-08",
+ "version": "3.6.1",
+ "date": "2026-12-09",
  "exe": "PLC-Vaerktoejer.exe",
- "sha256": "a218e596ce739dfa22876553a74c7e1303926a28893b305a67ee617bb3908097",
+ "sha256": "d9d8bf30f9266fef44cec6524b13e6533b7a31d0e31ea92bab2c41f41399afb3",
  "notes": [
+  "Funktionsdiagram: \"felter\" ved hvert step – skriv fx 10, så bliver kun det step bredere, og resten rykker med (eller hold Shift og træk i en transition)",
+  "Nyt flueben \"Sidste transition = retur til Step0\" (som i SFC) – diagrammet slutter ved den, og der står ↺ Step0",
+  "+ under en transition indsætter et tomt step og en tom transition efter den; + til sidst giver et nyt step med samme bredde",
+  "Dobbeltklik på teksten ved et step, en transition, en kanal eller et modulnavn for at rette den direkte i tegningen",
+  "Auto-opdel og Reset numre står nu under Steps & transitioner",
   "Nye diagrammer nummererer som Studio 5000: Step0, Tran0, Step1, Tran1 … (gamle filer er uændrede)",
   "Startskærm: versionsnummeret står i en lille kasse med en knap til at søge efter opdatering",
   "Nyt udseende: mørk topbjælke, tydelig ramme om arbejdsområdet og Tahoma-skrift",
