@@ -3,9 +3,10 @@
  "version": "3.5",
  "date": "2026-12-08",
  "exe": "PLC-Vaerktoejer.exe",
- "sha256": "04b61805e2b02afe55c923542f376889db1930e57b4a94a66154530666488965",
+ "sha256": "de553746c37e4bc9052c602ed6215bf73f09e08ee2e3437263205afee992b75c",
  "notes": [
   "Nyt udseende: mørk topbjælke, tydelig ramme om arbejdsområdet og Tahoma-skrift",
+  "Nye diagrammer nummererer som Studio 5000: Step0, Tran0, Step1, Tran1 … (gamle filer er uændrede)",
   "Zoom: − og + øverst til højre i tegningen, eller hold Ctrl og scroll",
   "Lukker du med X og har ikke gemt, bliver du spurgt først",
   "Nye diagrammer starter med 40 tidsfelter, og nye steps gør ikke diagrammet længere",
