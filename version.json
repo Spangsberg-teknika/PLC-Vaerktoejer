@@ -1,12 +1,17 @@
 {
  "app": "PLC Værktøjer",
- "version": "3.3",
+ "version": "3.5",
  "date": "2026-12-08",
  "exe": "PLC-Vaerktoejer.exe",
- "sha256": "bdb27bac0a024bf191ce72af995473f3a1b777919f0b069dc217d366e4847d93",
+ "sha256": "069ef1e4f7583b547e1eeb2d7c72877935afeb4ec18267cc8199bf80c38d0bb2",
  "notes": [
-  "Rettet: opdateringstjekket virker igen, så du får besked om nye versioner",
-  "Versionsnummeret vises med det samme på startskærmen",
-  "Programmet henter nu kun opdateringer fra GitHub (OneDrive-mappen bruges ikke længere)"
+  "Nyt udseende: mørk topbjælke, tydelig ramme om arbejdsområdet og Tahoma-skrift",
+  "Zoom: − og + øverst til højre i tegningen, eller hold Ctrl og scroll",
+  "Lukker du med X og har ikke gemt, bliver du spurgt først",
+  "Nye diagrammer starter med 40 tidsfelter, og nye steps gør ikke diagrammet længere",
+  "Styrestrøm: klik på et symbol i paletten for at sætte det på den valgte kanal, eller træk det ind",
+  "Styrestrøm: Ctrl+C / Ctrl+V kopierer en hel kanal, Delete rydder den",
+  "Klik uden for tegningen fjerner markeringen",
+  "Ryddet op: \"Indsæt liste\", \"Gem PNG\" og overflødige hjælpetekster er fjernet"
  ]
 }
