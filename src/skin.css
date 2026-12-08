@@ -95,3 +95,10 @@ main .sheet{flex:1;padding:14px!important;border-radius:0!important}
 .sheet .st-c svg,.sheet .st-h svg,.sheet .st-l svg{box-shadow:none!important}
 /* "Indsæt liste…" er fjernet */
 [data-paste],.paste{display:none!important}
+
+/* v3.4.5 (3): forslag B – mørkere omgivelser, lyse paneler */
+html body{background:#a9abae!important}
+.card{background:#d0d1d3!important;border-color:#8d9094!important}
+.mod{background:#dadbdd!important;border-color:#a3a6aa!important}
+main{border-color:#4a4d52!important;background:#bfc0c2!important}
+main .toolbar{background:#d2d3d5!important;border-bottom-color:#8d9094!important}

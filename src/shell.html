@@ -166,6 +166,23 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .dlg .pan{border-color:#6f6f6f;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .recent{border:1px solid #a9a9a9;box-shadow:none}
 .dlg input{border:1px solid #9a9a9a;box-shadow:none}
+
+/* v3.4.5 (3): forslag B – mørk topbjælke, mørkere omgivelser */
+body{background:#a9abae}
+.bar{background:#3a3d42;border-bottom:1px solid #1f2124;box-shadow:none;color:#eceef0}
+.logo{border-right-color:#5a5e64}.logo b{color:#f1f2f3}.logo b span{color:#7fd18a}
+.pname{color:#f4f5f6}.pname small{color:#ff8a80}
+.sled{color:#e2e4e7}.sled.off{color:#9ea3a9}
+.bar .btn{background:#50545a;border-color:#6a6e75;color:#f1f2f3;box-shadow:none}
+.bar .btn:hover{background:#5d6168}.bar .btn:active{background:#44484d}
+.stop{background:#50545a;border-color:#6a6e75;color:#ff6b6b;box-shadow:none}
+.stop:hover{background:#5d6168}.stop:active{background:#44484d}
+.page,.tab[aria-selected="true"]{background:#a9abae}
+.page{border-color:#6f7378!important}
+.tab{background:#94979b;border-color:#6f7378;color:#2b2e31}
+.tab[aria-selected="true"]{color:#111}
+.subtabs{border-bottom-color:#85898e}
+.stab[aria-selected="true"]{background:transparent}
 </style>
 </head>
 <body>
@@ -279,7 +296,7 @@ let tab='fd',loading=false;
 
 /* ---------- flere funktionsdiagrammer ---------- */
 const DEFNAME='Diagram 1';
-const CLEANFD=JSON.stringify({title:'',cols:30,step0:'',inputs:[],outputs:[],trans:[]});
+const CLEANFD=JSON.stringify({title:'',cols:40,step0:'',inputs:[],outputs:[],trans:[]});
 function fdList(){let l=getJ(FDL,null);
   if(!isObj(l)||!Array.isArray(l.items)||!l.items.length)l={active:0,items:[{name:DEFNAME,data:null}]};
   l.items=l.items.map(x=>({name:String((x&&x.name)||DEFNAME),data:x&&typeof x.data==='string'?x.data:null}));
