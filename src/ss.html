@@ -12,7 +12,7 @@
   --accent:#2f6fc0; --accent-soft:#e3eefb; --in:#3f8a3a; --out:#2f6fc0; --warn:#c2410c;
   --field:#f6f8fb;
   --f-display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
-  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,Tahoma,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -184,7 +184,7 @@ main{min-width:0;display:flex;flex-direction:column;gap:10px}
 const KEY='plc-styrestroem-v2';
 /* ---------- tegnestil (som lærerens skabelon) ---------- */
 const C={wire:'#5B9BD5',cardLine:'#41719C',ink:'#111111',inFill:'#E2EFDA',outFill:'#DEEBF7',plcFill:'#F2F2F2',plcOut:'#FBE5D6',sel:'#e8590c',
-  font:'Calibri, Carlito, "Segoe UI", Arial, sans-serif'};
+  font:'Calibri, Carlito, Tahoma, Arial, sans-serif'};
 const G={LM:120,SW:104,PAD:24};
 
 const SYMS={
@@ -562,7 +562,7 @@ buildPalette();renderAll();
     '.sheet .hit.dg-over{fill:rgba(47,158,68,.22);stroke:#2c8a3c;stroke-width:3;stroke-dasharray:none}'+
     '.sheet .hit.dg-no{fill:rgba(208,16,27,.05)}'+
     '.sheet .hit.dg-src{fill:rgba(0,0,0,.07)}'+
-    '.dragghost{position:fixed;z-index:90;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1px;opacity:.9;background:#fff;border:1px solid #555;box-shadow:2px 2px 4px rgba(0,0,0,.3);padding:3px 6px;font:12px "Segoe UI",Tahoma,sans-serif;max-width:140px}'+
+    '.dragghost{position:fixed;z-index:90;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1px;opacity:.9;background:#fff;border:1px solid #555;box-shadow:2px 2px 4px rgba(0,0,0,.3);padding:3px 6px;font:12px Tahoma,sans-serif;max-width:140px}'+
     '.dragghost svg{width:40px;height:52px}.dragghost span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:128px}'+
     '.dragghost.no{border-color:#d0101b;box-shadow:0 0 0 1px #d0101b}';
   document.head.appendChild(css);

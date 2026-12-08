@@ -26,7 +26,7 @@ import (
 	"time"
 )
 
-const AppVersion = "3.4.5"
+const AppVersion = "3.5"
 const appName = "PLC Værktøjer"
 
 type verInfo struct {

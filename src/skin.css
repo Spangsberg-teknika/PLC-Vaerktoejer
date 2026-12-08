@@ -5,10 +5,10 @@
   --lv-light:#ffffff; --lv-ink:#151515; --lv-muted:#4a4a4a; --lv-blue:#1736b8; --lv-field:#ffffff;
   --bg:var(--lv-win)!important; --panel:var(--lv-panel)!important; --fg:var(--lv-ink)!important; --muted:var(--lv-muted)!important;
   --line:var(--lv-dark)!important; --field:var(--lv-field)!important; --accent:#2c6e3a!important; --accent-soft:#dfe9e0!important;
-  --f-display:"Segoe UI",Tahoma,Arial,sans-serif!important; --f-body:"Segoe UI",Tahoma,Arial,sans-serif!important;
-  --f-mono:Consolas,"Lucida Console",monospace!important; color-scheme:light!important;
+  --f-display:Tahoma,Arial,sans-serif!important; --f-body:Tahoma,Arial,sans-serif!important;
+  --f-mono:Tahoma,Verdana,sans-serif!important; color-scheme:light!important;
 }
-html body{background:var(--lv-win)!important;color:var(--lv-ink)!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
+html body{background:var(--lv-win)!important;color:var(--lv-ink)!important;font-family:Tahoma,Arial,sans-serif!important}
 .app{padding:10px!important;gap:10px!important;grid-template-columns:320px minmax(0,1fr)!important}
 aside{gap:8px!important}
 .brand{display:none!important}                 /* logoet sidder nu i programmets værktøjslinje */
@@ -19,9 +19,9 @@ aside{gap:8px!important}
   box-shadow:inset 1px 1px 0 var(--lv-light),inset -1px -1px 0 #b5b5b5!important;padding:12px 10px 10px!important;gap:7px!important}
 .card::before,.card::after{display:none!important}
 .card h2{align-self:flex-start!important;margin:0!important;background:var(--lv-light)!important;color:var(--lv-blue)!important;
-  border:1px solid var(--lv-blue)!important;border-radius:0!important;padding:2px 8px!important;font:700 12px "Segoe UI",Tahoma,sans-serif!important;
+  border:1px solid var(--lv-blue)!important;border-radius:0!important;padding:2px 8px!important;font:700 12px Tahoma,sans-serif!important;
   letter-spacing:.06em!important;text-transform:uppercase}
-.card h2 .count,.card h2 .sub{color:var(--lv-ink)!important;font-family:Consolas,monospace!important}
+.card h2 .count,.card h2 .sub{color:var(--lv-ink)!important;font-family:Tahoma,Verdana,sans-serif!important}
 .hint,.pal-h{color:var(--lv-muted)!important}
 
 /* felter: hvide og nedsænkede */
@@ -69,7 +69,7 @@ button.b{border-color:#8f8f8f!important}
 .sym{border-color:#b0b0b0!important}
 
 /* fold-knap i panelets øverste højre hjørne */
-.cfold{position:absolute;top:5px;right:5px;width:20px;height:20px;display:grid;place-items:center;border:1px solid transparent;border-radius:2px;background:none;color:#3a3a3a;cursor:pointer;padding:0;font:13px/1 "Segoe UI",sans-serif}
+.cfold{position:absolute;top:5px;right:5px;width:20px;height:20px;display:grid;place-items:center;border:1px solid transparent;border-radius:2px;background:none;color:#3a3a3a;cursor:pointer;padding:0;font:13px/1 Tahoma,sans-serif}
 .cfold:hover{border-color:#7f7f7f;background:linear-gradient(#fbfbfb,#d6d6d6);color:#111}
 .card.folded{gap:0!important;padding-bottom:10px!important}
 .card.folded>*:not(h2):not(.cfold){display:none!important}
@@ -102,3 +102,11 @@ html body{background:#a9abae!important}
 .mod{background:#dadbdd!important;border-color:#a3a6aa!important}
 main{border-color:#4a4d52!important;background:#bfc0c2!important}
 main .toolbar{background:#d2d3d5!important;border-bottom-color:#8d9094!important}
+/* scrollbaren i bunden af arbejdsområdet: tegnefladen fylder hele højden */
+main>.sheet{flex:1 1 0!important;min-height:0!important}
+/* diskret scrollbar i arbejdsområdet: ingen hvid baggrund, tynd grå bjælke der bliver mørkere ved mus-over */
+main>.sheet::-webkit-scrollbar{width:10px;height:10px;background:transparent}
+main>.sheet::-webkit-scrollbar-track,main>.sheet::-webkit-scrollbar-corner{background:transparent}
+main>.sheet::-webkit-scrollbar-thumb{background:rgba(60,63,68,.35);border-radius:5px;border:2px solid transparent;background-clip:padding-box}
+main>.sheet::-webkit-scrollbar-thumb:hover{background:rgba(60,63,68,.65);background-clip:padding-box}
+main>.sheet::-webkit-scrollbar-button{display:none}

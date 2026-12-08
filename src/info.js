@@ -8,7 +8,7 @@
     '.ii:hover,.ii:focus-visible,.ii[aria-expanded="true"]{background:#1736b8;color:#fff;outline:none}'+
     '.ii-hidden{display:none!important}.mod .hint{display:none!important}'+
     '.iitip{position:fixed;z-index:100;max-width:280px;background:#ffffe1;color:#111;border:1px solid #6b6b6b;box-shadow:2px 2px 4px rgba(0,0,0,.25);'+
-      'padding:6px 8px;font:12px/1.4 "Segoe UI",Tahoma,sans-serif;pointer-events:none}'+
+      'padding:6px 8px;font:12px/1.4 Tahoma,sans-serif;pointer-events:none}'+
     '.iitip p{margin:0}.iitip p+p{margin-top:5px}'+
     '.toolbar .ii{margin-left:auto}';
   document.head.appendChild(css);

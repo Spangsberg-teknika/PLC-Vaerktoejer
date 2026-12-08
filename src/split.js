@@ -62,9 +62,9 @@
     '#sheet>*{zoom:var(--plcz,1)}main{position:relative}'+
     '.plczoom{position:absolute;z-index:6;display:flex;align-items:center;gap:0;background:#fff;border:1px solid #8d9094;border-radius:3px;opacity:.4;transition:opacity .15s;user-select:none;box-shadow:0 1px 3px rgba(0,0,0,.2)}'+
     '.plczoom:hover{opacity:1}'+
-    '.plczoom button{width:26px;height:24px;border:0;background:none;font:16px/1 "Segoe UI",sans-serif;color:#222;cursor:pointer;padding:0}'+
+    '.plczoom button{width:26px;height:24px;border:0;background:none;font:16px/1 Tahoma,sans-serif;color:#222;cursor:pointer;padding:0}'+
     '.plczoom button:hover{background:#e3e6ea}'+
-    '.plczoom span{display:none;min-width:44px;text-align:center;font:12px "Segoe UI",sans-serif;color:#222;cursor:pointer;border-left:1px solid #ccc;border-right:1px solid #ccc;line-height:24px}'+
+    '.plczoom span{display:none;min-width:44px;text-align:center;font:12px Tahoma,sans-serif;color:#222;cursor:pointer;border-left:1px solid #ccc;border-right:1px solid #ccc;line-height:24px}'+
     '.plczoom:hover span{display:block}';
   document.head.appendChild(st);
   var box=document.createElement('div');box.className='plczoom';
