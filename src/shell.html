@@ -185,7 +185,11 @@ body{background:#a9abae}
 .stab[aria-selected="true"]{background:transparent}
 
 /* startskærm: større versionstekst + symbol */
-.ver{font-size:15px!important}.ver b{font-size:18px}.ver .linkbtn{font-size:14px}
+.ver{font-size:14px!important}.ver b{font-size:14px;font-weight:600;color:#111}
+.vbox{display:flex;align-items:stretch;background:#d0d1d3;border:1px solid #8d9094;color:#3a3d42}
+.vbox .vno{padding:6px 12px;display:flex;align-items:center;gap:5px}
+.vbox .vbtn{border-left:1px solid #8d9094;padding:4px 6px;display:flex;align-items:center}
+.vbox .btn{padding:3px 10px;font-size:13px}
 .mark{grid-column:1/-1;display:flex;justify-content:center;padding:30px 0 10px}
 .mark svg{max-width:100%;height:auto}
 </style>
@@ -229,7 +233,7 @@ body{background:#a9abae}
     <div class="pan"><h2>Seneste projekter</h2>
       <div class="recent" id="recent"></div>
     </div>
-    <div class="ver"><span>Version <b id="verNo">–</b></span><button class="linkbtn" id="verCheck">Søg efter opdatering</button></div>
+    <div class="ver"><div class="vbox"><span class="vno">Version: <b id="verNo">–</b></span><span class="vbtn"><button class="btn" id="verCheck">Søg efter opdatering</button></span></div></div>
     <div class="mark" aria-hidden="true"><svg viewBox="0 0 330 205" width="400">
       <defs><g id="mk"><path d="M11 27H148A24 24 0 0 1 172 51V186.5H120V78H11Z"/><path d="M228.3 32A25.5 25.5 0 1 0 228.3 72.8Q239.5 60.8 250.7 72.8A25.5 25.5 0 1 0 250.7 32Q239.5 44 228.3 32Z"/></g><clipPath id="mkc"><use href="#mk"/></clipPath></defs>
       <use href="#mk" transform="translate(7 7)" fill="#97999d"/><use href="#mk" transform="translate(4.5 4.5)" fill="#9b9ea2"/>
