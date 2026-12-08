@@ -312,7 +312,7 @@ let tab='fd',loading=false;
 
 /* ---------- flere funktionsdiagrammer ---------- */
 const DEFNAME='Diagram 1';
-const CLEANFD=JSON.stringify({title:'',cols:40,step0:'',inputs:[],outputs:[],trans:[]});
+const CLEANFD=JSON.stringify({title:'',cols:40,z0:true,step0:'',inputs:[],outputs:[],trans:[]});
 function fdList(){let l=getJ(FDL,null);
   if(!isObj(l)||!Array.isArray(l.items)||!l.items.length)l={active:0,items:[{name:DEFNAME,data:null}]};
   l.items=l.items.map(x=>({name:String((x&&x.name)||DEFNAME),data:x&&typeof x.data==='string'?x.data:null}));
